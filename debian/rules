@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+
+export DH_VERBOSE = 1
+export PYBUILD_NAME = kps-idle
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
+
+# AppImage/PyInstaller under build/ may be root-owned; never wipe them.
+override_dh_clean:
+	dh_clean -Xbuild/appimage -Xbuild/kps-linux -Xbuild/tools
+
+override_dh_auto_clean:
+	rm -rf .pybuild build/lib build/bdist.*
+
+override_dh_auto_test:
+	@# tests/ may be absent from the PPA source tarball
+	@if [ -d tests ] && command -v pytest >/dev/null 2>&1; then \
+		dh_auto_test; \
+	else \
+		echo "Skipping tests (pytest or tests/ not present)"; \
+	fi

@@ -151,6 +151,22 @@ def test_launch_command_bundled() -> None:
     assert "--tray" in cmd
 
 
+def test_launch_command_prefers_system_binary(tmp_path: Path) -> None:
+    """Comprueba que autostart usa /usr/bin/kps del paquete apt."""
+    fake_bin = tmp_path / "kps"
+    fake_bin.write_text("#!/bin/sh\n", encoding="utf-8")
+    fake_bin.chmod(0o755)
+    with (
+        patch("utils.autostart.os.environ.get", return_value=None),
+        patch("utils.autostart.is_bundled", return_value=False),
+        patch("utils.autostart.system_kps_binary", return_value=fake_bin),
+    ):
+        cmd = launch_command()
+    assert cmd[0] == str(fake_bin)
+    assert "--tray" in cmd
+    assert "--foreground" in cmd
+
+
 def test_systemctl_and_remove(tmp_path: Path) -> None:
     """Comprueba systemctl and remove."""
     from utils.autostart import _remove, _systemctl_user

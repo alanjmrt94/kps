@@ -275,8 +275,9 @@ def describe_uinput_issue() -> str:
             "Cierra sesión y vuelve a entrar (o reinicia el equipo)."
         )
     return (
-        "No tienes acceso a /dev/uinput. Ejecuta ./scripts/install.sh "
-        "y cierra sesión tras unirte al grupo uinput."
+        "No tienes acceso a /dev/uinput. "
+        "Ejecuta: sudo usermod -aG uinput $USER "
+        "(o ./scripts/install.sh) y cierra sesión."
     )
 
 

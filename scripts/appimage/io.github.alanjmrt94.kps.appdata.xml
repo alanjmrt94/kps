@@ -20,6 +20,11 @@
   <project_license>GPL-3.0-or-later</project_license>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="2.2.1" date="2026-12-28">
+      <description>
+        <p>Tras apt install, autostart usa /usr/bin/kps y el icono de bandeja sale del paquete.</p>
+      </description>
+    </release>
     <release version="2.2.0" date="2026-10-03">
       <description>
         <p>Modo --inhibit-only: inhibe idle/sleep del SO sin mover el cursor ni pulsar teclas.</p>

@@ -12,6 +12,7 @@ ICON_NAME = "kps"
 TRAY_ICON_NAME = "kps-tray.png"
 LINUX_APP_ICON = "linux/kps.png"
 HICOLOR_REL = "linux/hicolor"
+SYSTEM_ICONS_DIR = Path("/usr/share/kps-idle/icons")
 
 
 def _is_bundled() -> bool:
@@ -19,11 +20,16 @@ def _is_bundled() -> bool:
 
 
 def icons_dir() -> Path:
-    """Directorio raíz de assets/icons."""
+    """Directorio raíz de assets/icons (dev, bundle o paquete apt)."""
     if _is_bundled():
         base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
         return base / "assets" / "icons"
-    return Path(__file__).resolve().parent.parent / "assets" / "icons"
+    dev = Path(__file__).resolve().parent.parent / "assets" / "icons"
+    if (dev / TRAY_ICON_NAME).is_file() or (dev.is_dir() and any(dev.iterdir())):
+        return dev
+    if SYSTEM_ICONS_DIR.is_dir():
+        return SYSTEM_ICONS_DIR
+    return dev
 
 
 def _resolve(relative: str) -> Path | None:

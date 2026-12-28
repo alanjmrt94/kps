@@ -79,7 +79,9 @@ def _start_pynput(label: str, on_trigger: Callable[[str], None]) -> threading.Th
         from pynput import keyboard  # pylint: disable=import-outside-toplevel
     except ImportError:
         log.warning(
-            "Hotkey %s requiere pynput (pip install pynput). Usa Ctrl+C o SIGUSR1.",
+            "Hotkey %s requiere pynput "
+            "(sudo apt install python3-pynput o pip install pynput). "
+            "Usa Ctrl+C o SIGUSR1.",
             label,
         )
         return None

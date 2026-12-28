@@ -7,6 +7,17 @@ on:
     branches: [main, master]
 
 jobs:
+  sanitized-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Sanitized docs (no local path leaks)
+        run: |
+          chmod +x scripts/ci-check-sanitized-docs.sh
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+          ./scripts/ci-check-sanitized-docs.sh
+
   lint:
     runs-on: ubuntu-latest
     steps:

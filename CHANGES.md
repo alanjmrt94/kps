@@ -1,5 +1,21 @@
 # Release notes
 
+## 2.2.1
+
+**Patch de empaquetado PPA y uso tras `apt install`.** Sin publicar. El PPA sigue en `kps-idle` **2.2.0-2**.
+
+* Empaquetado Debian (`debian/`, `Makefile`, `setup.py`) para `ppa:alanjmrt94/ubuntu-tools`
+* El helper `scripts/ppa-release-series.sh` queda local; no se versiona
+* Publicado `kps-idle` **2.2.0-2** en jammy, noble y resolute (2026-12-27); `2.2.0-1` quedó superseded
+* El `.deb` instala `/usr/bin/kps`, módulos Python, regla udev e icono de bandeja en las tres series
+* `setup.py` declara metadatos explícitos para setuptools de Ubuntu 22.04 (`2.2.0-1` jammy no instalaba `kps`)
+* Instalación Linux documentada primero vía PPA (`sudo apt install kps-idle`)
+* Autostart prioriza `/usr/bin/kps`; icono de bandeja en `/usr/share/kps-idle/icons`
+* Mensajes de tray/hotkey/doctor con hints apt (`python3-pystray`, `python3-pynput`, grupo uinput)
+* `.cursor/` fuera del repo público; CI corre el sanitizer de docs
+
+---
+
 ## 2.2.0
 
 **Modo solo inhibir idle/sleep del SO.**

@@ -1,6 +1,6 @@
 # kps
 
-<small>[GitHub](https://github.com/alanjmrt94/kps) · [PyPI — `kps-idle`](https://pypi.org/project/kps-idle/) · [Releases](https://github.com/alanjmrt94/kps/releases) · <a href="README-es.md"><img src="https://flagcdn.com/w20/ar.png" width="20" alt="Leer versión en Español" /> Leer en Español</a></small>
+<small>[GitHub](https://github.com/alanjmrt94/kps) · [PyPI — `kps-idle`](https://pypi.org/project/kps-idle/) · [PPA — `ubuntu-tools`](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · [Releases](https://github.com/alanjmrt94/kps/releases) · <a href="README-es.md"><img src="https://flagcdn.com/w20/ar.png" width="20" alt="Leer versión en Español" /> Leer en Español</a></small>
 
 Keep moving the cursor if you are away to avoid inactivity.
 
@@ -28,6 +28,12 @@ Profiles (`work`, `night`, …) live in `config.toml` under `[profiles.name]` wi
 Tray tooltip: **active** / **away** / **paused**. Commands: `kps doctor`, `kps autostart enable|disable|status`.
 
 ## Latest changes
+
+**Working version v2.2.1** — packaging and apt-install paths. The published PPA package is still **`kps-idle` 2.2.0-2**.
+
+**PPA `kps-idle`** — published on [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.2.0-2`, jammy / noble / resolute). Install with `sudo apt install kps-idle`.
+
+Release **v2.2.1** — after `apt install`, autostart prefers `/usr/bin/kps` and the tray icon is read from `/usr/share/kps-idle/icons`. Docs cover PPA install and the `uinput` group.
 
 Release **v2.2.0** — inhibit-only:
 
@@ -150,25 +156,38 @@ Requirement: `python3`; **Accessibility** permission may be required for pyautog
 
 ## Quick start
 
-Clone the repository:
+### Linux (Debian/Ubuntu) — PPA (recommended)
 
-    git clone https://github.com/alanjmrt94/kps
-    cd kps
+PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — package `kps-idle` **2.2.0-2**.
 
-### Linux (Debian/Ubuntu)
+```bash
+sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
+sudo apt update
+sudo apt install kps-idle
+sudo usermod -aG uinput "$USER"
+```
 
-Install and run in one step:
+Log out and back in (for the `uinput` group). Then:
 
-    ./run
+```bash
+kps
+kps --tray
+kps doctor
+```
 
-Install only:
+Tray (`--tray`): on Ubuntu 24.04+ `python3-pystray` is pulled in via Recommends. On 22.04 it may be missing; the rest of the app still works.
 
-    ./scripts/install.sh
+PPA series: jammy (22.04), noble (24.04), resolute (26.x).
 
-Then manually:
+### Linux — development / without PPA
 
-    source .venv/bin/activate
-    python kps.py
+```bash
+git clone https://github.com/alanjmrt94/kps
+cd kps
+./run
+```
+
+Venv only: `./scripts/install.sh`.
 
 ### Windows
 
@@ -190,23 +209,24 @@ Install only:
 
 ## Manual usage
 
-After installation:
+After `apt install kps-idle` (or from source with the venv):
 
-    python3 kps.py
+    kps
+    # or: python3 kps.py
 
 Use `-h` for options. Examples:
 
-    python3 kps.py -t 10
-    python3 kps.py -p 3 -v
-    python3 kps.py -q
-    python3 kps.py -n -t 5          # dry-run: probe idle without moving the mouse
-    python3 kps.py -d --pid-file /tmp/kps.pid   # background (Linux)
-    python3 kps.py --keyboard-only  # Shift only, no cursor movement
-    python3 kps.py --keyboard       # mouse and keyboard in parallel
-    python3 kps.py --inhibit-only   # OS idle/sleep inhibit only
-    python3 kps.py --profile work
-    python3 kps.py doctor
-    python3 kps.py autostart enable
+    kps -t 10
+    kps -p 3 -v
+    kps -q
+    kps -n -t 5          # dry-run: probe idle without moving the mouse
+    kps -d --pid-file /tmp/kps.pid   # background (Linux)
+    kps --keyboard-only  # Shift only, no cursor movement
+    kps --keyboard       # mouse and keyboard in parallel
+    kps --inhibit-only   # OS idle/sleep inhibit only
+    kps --profile work
+    kps doctor
+    kps autostart enable
 
 ### Config file
 
@@ -261,6 +281,24 @@ Stop the daemon on Linux:
 
 It also configures `/dev/uinput` via udev (`scripts/udev-rules/40-uinput.rules`). **No** PyGObject, build-essential, or `-dev` packages.
 
+### PPA: Ubuntu Tools (maintainers)
+
+PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — package `kps-idle` **2.2.0-2** (2026-12-27). kps is multi-OS and lives outside the ubuntu-tools umbrella; the Ubuntu `.deb` uses the same PPA.
+
+`setup.py` declares explicit metadata for Ubuntu 22.04 setuptools.
+`make ppa-series` needs the maintainer helper `scripts/ppa-release-series.sh` (local, not in the public tree).
+
+```bash
+sudo apt install devscripts dput dh-python python3-all
+export SHARED_KEYS=/path/to/_shared-keys   # optional (ubuntu-tools.env)
+
+make ppa-series            # jammy noble resolute: source + sign
+make ppa-series-upload     # sign and dput
+# or single series from changelog: make deb-src && make sign && make upload
+```
+
+Keep `VERSION` / `DEB_VERSION` in the `Makefile` aligned with `pyproject.toml` and `debian/changelog`. Builds: https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools
+
 ### Packaging (end users, no Python install)
 
 | Platform | Build | Output | Required icon |
@@ -310,6 +348,13 @@ All Python packages are installed from **PyPI** into `.venv` at the project root
 ### Linux: uinput permissions (no sudo at runtime)
 
 kps moves the cursor via `/dev/uinput`. **sudo is not used at runtime.**
+
+With the PPA, `apt install kps-idle` installs the udev rule and creates the group; you still need:
+
+    sudo usermod -aG uinput "$USER"
+    # then log out and back in
+
+From source:
 
 1. Run `./scripts/install.sh` (or `./run`). The script:
    - loads the `uinput` kernel module
@@ -382,7 +427,7 @@ kps/
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
+**v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
 
 ## Open tasks
 
@@ -392,6 +437,12 @@ The project is **feature-complete** as of v2.2.0. These two items remain, but th
 * **Apple notarization** of the `.app` (`codesign` / `notarytool`; Apple Developer account). The Linux AppImage is already GPG-signed at build time.
 
 If you can do the macOS validation, please open a [pull request](https://github.com/alanjmrt94/kps/pulls) with what you tested (OS version, idle backend, movement, Accessibility) so we can mark it confirmed.
+
+## Donations
+
+If this tool helps you, you can support the work here:
+
+[https://cafecito.app/alanjmrt94](https://cafecito.app/alanjmrt94)
 
 ## Older releases
 

@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        if ! getent group uinput >/dev/null 2>&1; then
+            groupadd --system uinput || true
+        fi
+        if command -v udevadm >/dev/null 2>&1; then
+            udevadm control --reload-rules || true
+            udevadm trigger --subsystem-match=misc --action=add || true
+        fi
+        if [ ! -e /dev/uinput ]; then
+            modprobe uinput 2>/dev/null || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

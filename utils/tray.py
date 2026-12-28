@@ -62,7 +62,9 @@ def run_with_tray(
         import pystray  # pylint: disable=import-outside-toplevel
     except ImportError as error:
         raise RuntimeError(
-            "Modo tray requiere dependencias GUI: pip install \"kps[gui]\""
+            "Modo tray requiere pystray: "
+            "sudo apt install python3-pystray (PPA kps-idle) "
+            "o pip install \"kps-idle[gui]\""
         ) from error
 
     hub = status or StatusHub()

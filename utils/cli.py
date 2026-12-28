@@ -184,7 +184,7 @@ def build_parser(defaults: dict | None = None) -> argparse.ArgumentParser:
         "--tray",
         action="store_true",
         default=cfg.get("tray", False),
-        help="Icono en bandeja del sistema (requiere pip install \"kps[gui]\")",
+        help="Icono en bandeja (python3-pystray o pip install \"kps-idle[gui]\")",
     )
     return parser
 

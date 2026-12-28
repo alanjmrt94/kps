@@ -1,0 +1,30 @@
+Source: kps-idle
+Section: utils
+Priority: optional
+Maintainer: alanjmrt94 <alanjmartinez94@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               python3-all,
+               python3-setuptools
+Standards-Version: 4.6.2
+Homepage: https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools
+Rules-Requires-Root: no
+
+Package: kps-idle
+Architecture: all
+Depends: ${python3:Depends},
+         ${misc:Depends},
+         python3-pynput,
+         libglib2.0-bin,
+         libx11-6,
+         libxss1
+Recommends: python3-pystray,
+           python3-pil
+Description: Keep the session alive when you are away
+ Moves the mouse, pulses a key, does both, or only inhibits OS sleep
+ when the session is idle. Supports X11 and Wayland on Linux.
+ .
+ Installs the kps command. After install, add your user to the uinput
+ group and re-login: sudo usermod -aG uinput $USER
+ .
+ Tray icon needs python3-pystray (Recommends; available on Ubuntu 24.04+).

@@ -1,0 +1,2 @@
+scripts/udev-rules/40-uinput.rules lib/udev/rules.d/
+assets/icons/kps-tray.png usr/share/kps-idle/icons/

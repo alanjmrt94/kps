@@ -9,10 +9,8 @@ _NOTES.MD
 NOTES.local.md
 *.local.md
 
-# --- Cursor IDE (estado local; las rules sí se versionan) ---
-.cursor/*
-!.cursor/rules/
-!.cursor/rules/**
+# --- Cursor IDE (local; no va al repo público) ---
+.cursor/
 
 # --- Python: bytecode y extensiones nativas ---
 __pycache__/
@@ -111,6 +109,22 @@ build/tools/
 assets/icons/build/
 *.AppImage
 
+# --- Artefactos Debian locales (el árbol debian/ sí se versiona) ---
+.pybuild/
+debian/.debhelper/
+debian/kps-idle/
+debian/files
+debian/*.substvars
+debian/*.debhelper
+debian/debhelper-build-stamp
+debian/*.log
+*.deb
+*.ddeb
+*.dsc
+*.changes
+*.buildinfo
+*.upload
+
 # --- scripts/ que no hacen falta para compilar ni para CI ---
 scripts/README.md
 scripts/release.sh
@@ -120,6 +134,12 @@ scripts/generate_icons.py
 scripts/install-systemd.sh
 scripts/kps-user.service
 scripts/appimage/appimagehub.data
+scripts/ppa-release-series.sh
+scripts/build-deb.sh
+tests/vm/
+tests/docker/
+*.iso
+*.iso.part
 
 # --- Jupyter (por si se usan notebooks de prueba) ---
 .ipynb_checkpoints/

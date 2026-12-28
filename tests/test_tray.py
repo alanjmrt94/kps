@@ -14,7 +14,7 @@ from utils.status import PresenceStatus
 
 def test_run_with_tray_missing_deps() -> None:
     """Comprueba run with tray missing deps."""
-    with pytest.raises(RuntimeError, match="kps\\[gui\\]"):
+    with pytest.raises(RuntimeError, match="python3-pystray|kps-idle\\[gui\\]"):
         run_with_tray("kps", lambda: None, lambda: None)
 
 
@@ -92,8 +92,12 @@ def test_apply_tray_state() -> None:
     from utils.tray import apply_tray_state
 
     icon = MagicMock()
-    apply_tray_state(icon, "kps", MagicMock(), PresenceStatus.PAUSED)
+    base = MagicMock()
+    with patch("utils.tray.tint_tray_image", return_value=base) as mock_tint:
+        apply_tray_state(icon, "kps", base, PresenceStatus.PAUSED)
     assert "pausado" in icon.title
+    mock_tint.assert_called_once()
+    assert icon.icon is base
 
 
 def test_base_image_from_assets() -> None:

@@ -1,0 +1,15 @@
+kps-idle (2.2.1-1) resolute; urgency=medium
+
+  * Prefer /usr/bin/kps and packaged tray icons after apt install.
+  * Document PPA install, uinput group membership, and local maintainer helpers.
+  * Ignore .cursor in the public tree and run the docs sanitizer in CI.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 20:35:00 -0300
+
+kps-idle (2.2.0-2) resolute; urgency=medium
+
+  * Declare kps-idle metadata in setup.py so Ubuntu 22.04 setuptools
+    installs the kps module, utils package, and /usr/bin/kps.
+  * Rebuild for ppa:alanjmrt94/ubuntu-tools (jammy, noble, resolute).
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 16:31:00 -0300

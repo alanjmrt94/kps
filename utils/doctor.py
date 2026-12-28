@@ -145,16 +145,23 @@ def check_uinput() -> CheckResult:
         return _fail(
             "uinput",
             "/dev/uinput no existe",
-            "sudo modprobe uinput && ./scripts/install.sh (luego cierra sesión).",
+            "sudo modprobe uinput; con el PPA: sudo usermod -aG uinput $USER "
+            "(luego cierra sesión).",
         )
     writable = os.access(node, os.W_OK)
     names = [name for name, _gid in _user_groups()]
     detail = f"{node} writable={writable} grupos={','.join(names) or '-'}"
     if writable:
         return _ok("uinput", detail)
-    hint = "Añade tu usuario al grupo uinput (./scripts/install.sh) y vuelve a iniciar sesión."
+    hint = (
+        "Añade tu usuario al grupo uinput "
+        "(sudo usermod -aG uinput $USER) y vuelve a iniciar sesión."
+    )
     if "uinput" not in names:
-        hint = "Tu sesión no tiene el grupo uinput. Cierra sesión tras install.sh."
+        hint = (
+            "Tu sesión no tiene el grupo uinput. "
+            "Cierra sesión tras: sudo usermod -aG uinput $USER"
+        )
     return _fail("uinput", detail, hint)
 
 

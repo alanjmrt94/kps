@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,16 +15,38 @@ DESKTOP_NAME = "kps.desktop"
 SYSTEMD_UNIT = "kps.service"
 LAUNCH_AGENT = "io.github.alanjmrt94.kps.plist"
 WINDOWS_STARTUP_BAT = "kps-autostart.bat"
+SYSTEM_KPS_BIN = Path("/usr/bin/kps")
+
+
+def system_kps_binary() -> Path | None:
+    """Binario de sistema (paquete apt kps-idle) si está instalado."""
+    if sys.platform != "linux":
+        return None
+    if SYSTEM_KPS_BIN.is_file() and os.access(SYSTEM_KPS_BIN, os.X_OK):
+        return SYSTEM_KPS_BIN
+    which = shutil.which("kps")
+    if not which:
+        return None
+    path = Path(which).resolve()
+    # Evitar el wrapper del venv de desarrollo
+    if ".venv" in path.parts:
+        return None
+    if path.is_file() and os.access(path, os.X_OK):
+        return path
+    return None
 
 
 def launch_command() -> list[str]:
-    """Comando para relanzar kps (prioriza la ruta del AppImage)."""
+    """Comando para relanzar kps (AppImage, bundle, apt o fuentes)."""
     appimage = os.environ.get("APPIMAGE")
     extra = ["--tray", "--foreground"]
     if appimage:
         return [appimage, *extra]
     if is_bundled():
         return [str(Path(sys.executable).resolve()), *extra]
+    system_bin = system_kps_binary()
+    if system_bin is not None:
+        return [str(system_bin), *extra]
     python = sys.executable
     script = str(project_root() / "kps.py")
     return [python, script, *extra]
