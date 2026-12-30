@@ -13,7 +13,7 @@ else:
 Version = "2.3.5"  # pylint: disable=invalid-name  # Mayor.minor.patch; usado por App_version()
 
 # Tiempos por defecto (segundos)
-DEFAULT_AWAY_TIME = 2
+DEFAULT_AWAY_TIME = 30
 DEFAULT_POLL_INTERVAL = 5
 
 # Pulso de presencia: ratón, teclado o ambos en paralelo

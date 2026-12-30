@@ -17,6 +17,7 @@ def test_parse_kps_section_minimal() -> None:
     text = """
 [other]
 skip = 1
+not-a-pair
 [kps]
 away_time = 10
 poll_interval = 3
@@ -208,3 +209,8 @@ pulse = "both"
 def test_resolve_pulse_inhibit_only() -> None:
     """Comprueba resolve pulse inhibit only."""
     assert config_file.resolve_pulse({"inhibit_only": True}) == "inhibit"
+
+
+def test_resolve_pulse_keyboard_pulse_alias() -> None:
+    """El alias keyboard_pulse equivale a both."""
+    assert config_file.resolve_pulse({"keyboard_pulse": True}) == "both"

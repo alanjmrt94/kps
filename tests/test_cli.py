@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -19,7 +20,7 @@ def test_parse_args_defaults(tmp_path: Path) -> None:
     missing = tmp_path / "missing.toml"
     with patch("utils.cli.default_config_path", return_value=missing):
         config = parse_args([])
-    assert config.away_time == 2
+    assert config.away_time == 30
     assert config.poll_interval == 5
     assert config.dry_run is False
     assert config.config_path is None
@@ -80,8 +81,34 @@ def test_setup_logging_verbose(tmp_path: Path) -> None:
     """Comprueba setup logging verbose."""
     log_file = tmp_path / "kps.log"
     config = KpsConfig(verbose=True, log_file=log_file)
-    setup_logging(config)
+    log = setup_logging(config)
+    log.debug("probe")
     assert log_file.parent.exists()
+    assert log_file.is_file()
+    assert "probe" in log_file.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="O_NOFOLLOW no aplica en Windows")
+def test_setup_logging_rejects_symlink(tmp_path: Path) -> None:
+    """El log no se escribe a través de un symlink."""
+    target = tmp_path / "other.log"
+    target.write_text("keep", encoding="utf-8")
+    log_file = tmp_path / "kps.log"
+    log_file.symlink_to(target)
+    with pytest.raises(OSError):
+        setup_logging(KpsConfig(log_file=log_file))
+    assert target.read_text(encoding="utf-8") == "keep"
+
+
+def test_nofollow_handler_emit_error(tmp_path: Path) -> None:
+    """Si el stream falla, el handler no relanza."""
+    from utils.cli import _NofollowFileHandler
+
+    handler = _NofollowFileHandler(tmp_path / "kps.log")
+    handler._stream.close()  # pylint: disable=protected-access
+    record = logging.LogRecord("kps", logging.INFO, __file__, 1, "x", (), None)
+    handler.emit(record)
+    handler.close()
 
 
 def test_setup_logging_info_default() -> None:

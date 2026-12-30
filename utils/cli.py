@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from utils.config_file import default_config_path, file_defaults
+from utils.safe_io import open_append_nofollow
 from utils.i18n import set_language, t
 from utils.const import (
     DEFAULT_AWAY_TIME,
@@ -259,6 +260,29 @@ def parse_args(argv: list[str] | None = None) -> KpsConfig:
     )
 
 
+class _NofollowFileHandler(logging.Handler):
+    """Handler de archivo que no sigue symlinks."""
+
+    def __init__(self, path: Path) -> None:
+        super().__init__()
+        self._stream = open_append_nofollow(path)
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Escribe una línea de log."""
+        try:
+            self._stream.write(self.format(record) + "\n")
+            self._stream.flush()
+        except Exception:  # pylint: disable=broad-exception-caught
+            self.handleError(record)
+
+    def close(self) -> None:
+        """Cierra el archivo de log."""
+        try:
+            self._stream.close()
+        finally:
+            super().close()
+
+
 def setup_logging(config: KpsConfig) -> logging.Logger:
     """Configura logging según -v / -q y --log-file."""
     if config.quiet:
@@ -272,8 +296,7 @@ def setup_logging(config: KpsConfig) -> logging.Logger:
     handlers: list[logging.Handler] = [logging.StreamHandler(sys.stdout)]
 
     if config.log_file:
-        config.log_file.parent.mkdir(parents=True, exist_ok=True)
-        handlers.append(logging.FileHandler(config.log_file, encoding="utf-8"))
+        handlers.append(_NofollowFileHandler(config.log_file))
 
     logging.basicConfig(level=level, handlers=handlers, force=True)
     for handler in handlers:

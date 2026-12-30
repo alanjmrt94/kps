@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from utils.doctor import (
@@ -60,9 +61,10 @@ def test_check_appimage_signature_not_appimage() -> None:
 
 def test_check_appimage_signature_pgp() -> None:
     """Comprueba check appimage signature pgp."""
+    fake = Path("/tmp/kps.AppImage")
     with (
-        patch("utils.doctor.os.environ.get", return_value="/tmp/kps.AppImage"),
-        patch("utils.doctor.Path.is_file", return_value=True),
+        patch("utils.doctor.os.environ.get", return_value=str(fake)),
+        patch("utils.doctor.trusted_appimage_path", return_value=fake),
         patch("utils.doctor.subprocess.run") as mock_run,
     ):
         mock_run.return_value = MagicMock(stdout="-----BEGIN PGP SIGNATURE-----\n", stderr="")
@@ -202,18 +204,20 @@ def test_appimage_signature_branches() -> None:
             assert "no corre" in check_appimage_signature().detail
     with (
         patch("utils.doctor.os.environ.get", return_value="/no/such.AppImage"),
-        patch("utils.doctor.Path.is_file", return_value=False),
+        patch("utils.doctor.trusted_appimage_path", return_value=None),
+        patch("utils.doctor.is_bundled", return_value=True),
     ):
         assert check_appimage_signature().ok is False
+    fake = Path("/tmp/kps.AppImage")
     with (
-        patch("utils.doctor.os.environ.get", return_value="/tmp/kps.AppImage"),
-        patch("utils.doctor.Path.is_file", return_value=True),
+        patch("utils.doctor.os.environ.get", return_value=str(fake)),
+        patch("utils.doctor.trusted_appimage_path", return_value=fake),
         patch("utils.doctor.subprocess.run", side_effect=OSError("boom")),
     ):
         assert check_appimage_signature().ok is False
     with (
-        patch("utils.doctor.os.environ.get", return_value="/tmp/kps.AppImage"),
-        patch("utils.doctor.Path.is_file", return_value=True),
+        patch("utils.doctor.os.environ.get", return_value=str(fake)),
+        patch("utils.doctor.trusted_appimage_path", return_value=fake),
         patch("utils.doctor.subprocess.run", return_value=MagicMock(stdout="", stderr="none")),
     ):
         unsigned = check_appimage_signature()

@@ -96,8 +96,8 @@ class IdleInhibit:
         try:
             import ctypes  # pylint: disable=import-outside-toplevel
 
-            set_state = ctypes.windll.kernel32.SetThreadExecutionState
-            set_state(_ES_IDLE_STATUS)  # type: ignore[attr-defined]
+            set_state = ctypes.windll.kernel32.SetThreadExecutionState  # type: ignore[attr-defined]
+            set_state(_ES_IDLE_STATUS)
         except (AttributeError, OSError) as error:
             log.warning(t("inhibit.win_fail", error=error))
             return False
@@ -109,8 +109,8 @@ class IdleInhibit:
         try:
             import ctypes  # pylint: disable=import-outside-toplevel
 
-            set_state = ctypes.windll.kernel32.SetThreadExecutionState
-            set_state(_ES_CONTINUOUS)  # type: ignore[attr-defined]
+            set_state = ctypes.windll.kernel32.SetThreadExecutionState  # type: ignore[attr-defined]
+            set_state(_ES_CONTINUOUS)
         except (AttributeError, OSError):
             pass
         self._windows_active = False

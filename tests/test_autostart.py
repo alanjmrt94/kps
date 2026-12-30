@@ -26,6 +26,25 @@ def test_quoted_exec_spaces() -> None:
     assert "My App" in line or "My\\ App" in line or "'/home/user/My App/kps.AppImage'" in line
 
 
+def test_desktop_and_systemd_quoting() -> None:
+    """Comprueba quoting de .desktop y systemd (no POSIX)."""
+    from utils.autostart import desktop_exec, systemd_exec, windows_exec
+
+    cmd = ["/home/user/My App/kps.AppImage", "--tray"]
+    desktop = desktop_exec(cmd)
+    unit = systemd_exec(cmd)
+    bat = windows_exec(cmd)
+    assert desktop.startswith('"/home/user/My App/kps.AppImage"')
+    assert "'" not in desktop
+    assert unit.startswith('"/home/user/My App/kps.AppImage"')
+    assert bat.startswith('"/home/user/My App/kps.AppImage"')
+    assert systemd_exec(["/opt/kps%dir/kps"]) == '"/opt/kps%%dir/kps"'
+    assert desktop_exec(["/usr/bin/kps"]) == "/usr/bin/kps"
+    assert windows_exec(["C:\\kps\\kps.exe"]) == "C:\\kps\\kps.exe"
+    assert "%%" in windows_exec(["C:\\kps%1\\kps.exe"])
+    assert desktop_exec(['/tmp/kps"x']) == '"/tmp/kps\\"x"'
+
+
 def test_desktop_and_unit_contain_exec() -> None:
     """Comprueba desktop and unit contain exec."""
     cmd = ["/opt/kps.AppImage", "--tray", "--foreground"]
@@ -37,12 +56,32 @@ def test_desktop_and_unit_contain_exec() -> None:
     assert "graphical-session.target" in unit
 
 
-def test_launch_command_prefers_appimage(monkeypatch) -> None:
+def test_launch_command_prefers_appimage(tmp_path: Path, monkeypatch) -> None:
     """Comprueba launch command prefers appimage."""
-    monkeypatch.setenv("APPIMAGE", "/tmp/kps-x86_64.AppImage")
-    cmd = launch_command()
-    assert cmd[0] == "/tmp/kps-x86_64.AppImage"
+    appimage = tmp_path / "kps-x86_64.AppImage"
+    appimage.write_text("#!/bin/sh\n", encoding="utf-8")
+    appimage.chmod(0o755)
+    monkeypatch.setenv("APPIMAGE", str(appimage))
+    with patch("utils.appimage.is_bundled", return_value=True):
+        cmd = launch_command()
+    assert cmd[0] == str(appimage.resolve())
     assert "--tray" in cmd
+
+
+def test_launch_command_ignores_untrusted_appimage(tmp_path: Path, monkeypatch) -> None:
+    """APPIMAGE del entorno no se persiste si el proceso no está empaquetado."""
+    appimage = tmp_path / "evil.AppImage"
+    appimage.write_text("#!/bin/sh\n", encoding="utf-8")
+    appimage.chmod(0o755)
+    monkeypatch.setenv("APPIMAGE", str(appimage))
+    with (
+        patch("utils.appimage.is_bundled", return_value=False),
+        patch("utils.autostart.is_bundled", return_value=False),
+        patch("utils.autostart.system_kps_binary", return_value=None),
+    ):
+        cmd = launch_command()
+    assert cmd[0] != str(appimage)
+    assert cmd[0] != str(appimage.resolve())
 
 
 def test_enable_disable_linux(tmp_path: Path, monkeypatch) -> None:
@@ -224,3 +263,78 @@ def test_disable_windows_missing(tmp_path: Path) -> None:
 
     with patch.object(auto, "windows_startup_path", return_value=tmp_path / "no.bat"):
         assert "no había" in auto.disable_windows()[0]
+
+
+def test_system_kps_binary_branches(tmp_path: Path) -> None:
+    """Cubre which, venv y binario no ejecutable."""
+    from utils.autostart import system_kps_binary
+
+    with patch("utils.autostart.sys.platform", "win32"):
+        assert system_kps_binary() is None
+    fake_sys = tmp_path / "usr-kps"
+    fake_sys.write_text("#!/bin/sh\n", encoding="utf-8")
+    fake_sys.chmod(0o755)
+    with patch("utils.autostart.SYSTEM_KPS_BIN", fake_sys):
+        assert system_kps_binary() == fake_sys
+    which_kps = tmp_path / "bin" / "kps"
+    which_kps.parent.mkdir()
+    which_kps.write_text("#!/bin/sh\n", encoding="utf-8")
+    which_kps.chmod(0o755)
+    with (
+        patch("utils.autostart.SYSTEM_KPS_BIN") as sysbin,
+        patch("utils.autostart.shutil.which", return_value=str(which_kps)),
+    ):
+        sysbin.is_file.return_value = False
+        found = system_kps_binary()
+    assert found == which_kps.resolve()
+    with (
+        patch("utils.autostart.SYSTEM_KPS_BIN") as sysbin,
+        patch("utils.autostart.shutil.which", return_value=None),
+    ):
+        sysbin.is_file.return_value = False
+        assert system_kps_binary() is None
+    venv_kps = tmp_path / ".venv" / "bin" / "kps"
+    venv_kps.parent.mkdir(parents=True)
+    venv_kps.write_text("#!/bin/sh\n", encoding="utf-8")
+    venv_kps.chmod(0o755)
+    with (
+        patch("utils.autostart.SYSTEM_KPS_BIN") as sysbin,
+        patch("utils.autostart.shutil.which", return_value=str(venv_kps)),
+    ):
+        sysbin.is_file.return_value = False
+        assert system_kps_binary() is None
+    plain = tmp_path / "kps-not-exec"
+    plain.write_text("x", encoding="utf-8")
+    plain.chmod(0o644)
+    with (
+        patch("utils.autostart.SYSTEM_KPS_BIN") as sysbin,
+        patch("utils.autostart.shutil.which", return_value=str(plain)),
+    ):
+        sysbin.is_file.return_value = False
+        assert system_kps_binary() is None
+
+
+def test_macos_launch_agent_path() -> None:
+    """Comprueba la ruta del LaunchAgent."""
+    from utils.autostart import macos_launch_agent_path
+
+    assert macos_launch_agent_path().name.endswith(".plist")
+
+
+def test_run_autostart_bad_action(capsys) -> None:
+    """Acción desconocida → código 2."""
+    assert run_autostart("nope") == 2
+    assert capsys.readouterr().err
+
+
+def test_disable_macos_missing(tmp_path: Path) -> None:
+    """Disable macOS sin archivo previo."""
+    from utils import autostart as auto
+
+    path = tmp_path / "missing.plist"
+    with (
+        patch.object(auto, "macos_launch_agent_path", return_value=path),
+        patch.object(auto.subprocess, "run"),
+    ):
+        notes = auto.disable_macos()
+    assert "no había" in notes[0]

@@ -29,7 +29,7 @@ def test_version_format() -> None:
 
 def test_defaults_positive() -> None:
     """Comprueba defaults positive."""
-    assert DEFAULT_AWAY_TIME >= 1
+    assert DEFAULT_AWAY_TIME == 30
     assert DEFAULT_POLL_INTERVAL >= 1
 
 

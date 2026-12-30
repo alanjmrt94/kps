@@ -14,6 +14,7 @@ try:
 except ImportError:  # pragma: no cover - Windows
     grp = None  # type: ignore[assignment]
 
+from utils.appimage import trusted_appimage_path
 from utils.const import Version
 from utils.i18n import t
 from utils.install import is_bundled, project_root
@@ -173,14 +174,14 @@ def check_macos_notes() -> CheckResult:
 
 def check_appimage_signature() -> CheckResult:
     """Firma GPG embebida si corre desde un AppImage."""
-    appimage = os.environ.get("APPIMAGE")
-    if not appimage:
+    raw = os.environ.get("APPIMAGE") or ""
+    path = trusted_appimage_path()
+    if path is None:
+        if raw and is_bundled():
+            return _fail("Firma AppImage", t("doctor.appimage_bad", path=raw), optional=True)
         if is_bundled():
             return _ok("Firma AppImage", t("doctor.appimage_bundled"), optional=True)
         return _ok("Firma AppImage", t("doctor.appimage_no"), optional=True)
-    path = Path(appimage)
-    if not path.is_file():
-        return _fail("Firma AppImage", t("doctor.appimage_bad", path=appimage), optional=True)
     try:
         result = subprocess.run(
             [str(path), "--appimage-signature"],

@@ -53,11 +53,13 @@ def test_move_once_with_uinput_mock() -> None:
     device.__enter__ = MagicMock(return_value=device)
     device.__exit__ = MagicMock(return_value=False)
     with (
-        patch("utils.move.UInputDevice", return_value=device),
+        patch("utils.move.UInputDevice", return_value=device) as mock_dev,
         patch.object(move_linux.time, "sleep"),
     ):
         move_linux.move_once()
     assert device.emit.call_count == 3
+    events = mock_dev.call_args.args[0]
+    assert events == (move_linux.REL_X, move_linux.REL_Y)
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="uinput solo en Linux")

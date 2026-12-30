@@ -103,9 +103,21 @@ def test_pid_file_roundtrip(tmp_path: Path) -> None:
     """Comprueba pid file roundtrip."""
     pid_file = tmp_path / "kps.pid"
     daemon.write_pid_file(pid_file)
-    assert pid_file.read_text(encoding="utf-8") == str(os.getpid())
+    assert pid_file.read_text(encoding="utf-8") == f"{os.getpid()}\n"
     daemon.remove_pid_file(pid_file)
     assert not pid_file.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="O_NOFOLLOW no aplica en Windows")
+def test_pid_file_rejects_symlink(tmp_path: Path) -> None:
+    """No escribe el PID a través de un symlink."""
+    target = tmp_path / "real.pid"
+    target.write_text("old", encoding="utf-8")
+    pid_file = tmp_path / "kps.pid"
+    pid_file.symlink_to(target)
+    with pytest.raises(OSError):
+        daemon.write_pid_file(pid_file)
+    assert target.read_text(encoding="utf-8") == "old"
 
 
 def test_remove_pid_file_none_and_oserror(tmp_path: Path) -> None:

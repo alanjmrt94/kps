@@ -87,4 +87,4 @@ rcfile = ".pylintrc"
 python_version = "3.10"
 warn_return_any = true
 ignore_missing_imports = true
-files = ["kps.py", "utils/autostart.py", "utils/cli.py", "utils/config_file.py", "utils/const.py", "utils/doctor.py", "utils/hotkey.py", "utils/i18n.py", "utils/inhibit.py", "utils/keyboard_pulse.py", "utils/schedule.py", "utils/status.py", "utils/tray.py"]
+files = ["kps.py", "utils/appimage.py", "utils/autostart.py", "utils/cli.py", "utils/config_file.py", "utils/const.py", "utils/daemon.py", "utils/doctor.py", "utils/hotkey.py", "utils/i18n.py", "utils/inhibit.py", "utils/keyboard_pulse.py", "utils/safe_io.py", "utils/schedule.py", "utils/status.py", "utils/tray.py"]

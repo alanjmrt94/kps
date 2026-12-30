@@ -9,6 +9,7 @@ from pathlib import Path
 
 from utils.i18n import t
 from utils.install import is_bundled, project_root
+from utils.safe_io import write_text_nofollow
 
 _FOREGROUND_FLAG = "--foreground"
 
@@ -65,9 +66,8 @@ def spawn_daemon(argv: list[str] | None = None) -> None:
 
 
 def write_pid_file(path: Path) -> None:
-    """Escribe el PID del proceso actual."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(str(os.getpid()), encoding="utf-8")
+    """Escribe el PID del proceso actual sin seguir symlinks."""
+    write_text_nofollow(path, f"{os.getpid()}\n")
 
 
 def remove_pid_file(path: Path | None) -> None:

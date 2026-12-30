@@ -9,8 +9,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from utils.appimage import trusted_appimage_path
 from utils.i18n import t
 from utils.install import is_bundled, project_root
+from utils.safe_io import write_text_nofollow
 
 DESKTOP_NAME = "kps.desktop"
 SYSTEMD_UNIT = "kps.service"
@@ -39,10 +41,10 @@ def system_kps_binary() -> Path | None:
 
 def launch_command() -> list[str]:
     """Comando para relanzar kps (AppImage, bundle, apt o fuentes)."""
-    appimage = os.environ.get("APPIMAGE")
+    appimage = trusted_appimage_path()
     extra = ["--tray", "--foreground"]
-    if appimage:
-        return [appimage, *extra]
+    if appimage is not None:
+        return [str(appimage), *extra]
     if is_bundled():
         return [str(Path(sys.executable).resolve()), *extra]
     system_bin = system_kps_binary()
@@ -53,9 +55,58 @@ def launch_command() -> list[str]:
     return [python, script, *extra]
 
 
+_DESKTOP_RESERVED = set(" \t\n\"'\\><~|&;$*?#()`")
+_SYSTEMD_SPECIAL = set(" \t\n\"'\\$%")
+
+
 def quoted_exec(cmd: list[str]) -> str:
-    """Línea Exec= / ExecStart= con quoting seguro."""
+    """Línea de comando POSIX para mostrar en status."""
     return " ".join(shlex.quote(part) for part in cmd)
+
+
+def desktop_quote(part: str) -> str:
+    """Cita un argumento según la especificación Desktop Entry."""
+    if part and not any(char in _DESKTOP_RESERVED for char in part):
+        return part
+    escaped = (
+        part.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("`", "\\`")
+        .replace("$", "\\$")
+    )
+    return f'"{escaped}"'
+
+
+def desktop_exec(cmd: list[str]) -> str:
+    """Línea Exec= de un archivo .desktop."""
+    return " ".join(desktop_quote(part) for part in cmd)
+
+
+def systemd_quote(part: str) -> str:
+    """Cita un argumento para ExecStart= de systemd."""
+    escaped = part.replace("%", "%%")
+    if escaped and not any(char in _SYSTEMD_SPECIAL for char in escaped):
+        return escaped
+    inner = escaped.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{inner}"'
+
+
+def systemd_exec(cmd: list[str]) -> str:
+    """Línea ExecStart= de una unidad systemd."""
+    return " ".join(systemd_quote(part) for part in cmd)
+
+
+def windows_quote(part: str) -> str:
+    """Cita un argumento para cmd.exe / un .bat de Inicio."""
+    if part and not any(char in ' \t"&<>|^()' for char in part):
+        return part.replace("%", "%%")
+    escaped = part.replace("%", "%%").replace('"', '""')
+    return f'"{escaped}"'
+
+
+def windows_exec(cmd: list[str]) -> str:
+    """Línea de comando para el .bat de Inicio de Windows."""
+    return " ".join(windows_quote(part) for part in cmd)
 
 
 def xdg_autostart_path() -> Path:
@@ -93,7 +144,7 @@ def windows_startup_path() -> Path:
 
 def desktop_entry(cmd: list[str]) -> str:
     """Contenido .desktop para autostart gráfico."""
-    exec_line = quoted_exec(cmd)
+    exec_line = desktop_exec(cmd)
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
@@ -108,7 +159,7 @@ def desktop_entry(cmd: list[str]) -> str:
 
 def systemd_unit(cmd: list[str]) -> str:
     """Unidad systemd --user para el AppImage o kps.py."""
-    exec_line = quoted_exec(cmd)
+    exec_line = systemd_exec(cmd)
     return (
         "[Unit]\n"
         "Description=kps — evita inactividad\n"
@@ -161,12 +212,11 @@ def _xml_escape(value: str) -> str:
 
 def windows_bat(cmd: list[str]) -> str:
     """Script de Inicio en Windows."""
-    return f"@echo off\nstart \"\" {quoted_exec(cmd)}\n"
+    return f"@echo off\nstart \"\" {windows_exec(cmd)}\n"
 
 
 def _write(path: Path, content: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    write_text_nofollow(path, content, mode=0o644)
 
 
 def _remove(path: Path) -> bool:

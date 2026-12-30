@@ -92,6 +92,17 @@ def test_start_windows_attribute_error() -> None:
         assert IdleInhibit().start() is False
 
 
+def test_stop_windows_attribute_error() -> None:
+    """Al soltar inhibit en Windows, un ctypes roto no relanza."""
+    mock_ct = MagicMock()
+    mock_ct.windll.kernel32.SetThreadExecutionState.side_effect = AttributeError("no")
+    inhibitor = IdleInhibit()
+    inhibitor._windows_active = True
+    with patch.dict("sys.modules", {"ctypes": mock_ct}):
+        inhibitor.stop()
+    assert inhibitor._windows_active is False
+
+
 def test_stop_already_exited_process() -> None:
     """Comprueba stop already exited process."""
     inhibitor = IdleInhibit()

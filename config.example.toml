@@ -4,7 +4,7 @@
 # Perfiles: kps --profile work  (o profile = "work" aquí)
 
 [kps]
-away_time = 2
+away_time = 30
 poll_interval = 5
 verbose = false
 quiet = false
@@ -13,15 +13,15 @@ dry_run = false
 # pulse = "mouse"          # mouse | keyboard | both | inhibit
 # inhibit_only = false     # alias de pulse = "inhibit"
 # daemon = false
-# log_file = "/tmp/kps.log"
-# pid_file = "/tmp/kps.pid"
+# log_file = "/run/user/1000/kps.log"   # preferí $XDG_RUNTIME_DIR
+# pid_file = "/run/user/1000/kps.pid"
 # hotkey = "F12"
 # keyboard_pulse = false   # alias de pulse = "both"
 # keyboard_only = false    # alias de pulse = "keyboard"
 # tray = false
 
 [profiles.work]
-away_time = 2
+away_time = 30
 pulse = "both"
 start = "09:00"
 end = "18:00"

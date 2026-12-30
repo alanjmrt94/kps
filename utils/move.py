@@ -9,8 +9,6 @@ if __name__ == "__main__" and __package__ is None:
 
 from utils.i18n import t  # pylint: disable=wrong-import-position
 from utils.uinput_device import (  # pylint: disable=wrong-import-position
-    BTN_LEFT,
-    BTN_RIGHT,
     REL_X,
     REL_Y,
     UInputDevice,
@@ -19,7 +17,7 @@ from utils.uinput_device import (  # pylint: disable=wrong-import-position
 
 def move_once() -> None:
     """Realiza un pequeño movimiento horizontal del cursor."""
-    events = (REL_X, REL_Y, BTN_LEFT, BTN_RIGHT)
+    events = (REL_X, REL_Y)
     with UInputDevice(events) as device:
         for i in range(3):
             if i == 2:
