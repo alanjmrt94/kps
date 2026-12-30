@@ -13,7 +13,7 @@ jobs:
   sanitized-docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Sanitized docs (no local path leaks)
@@ -26,7 +26,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -40,7 +40,7 @@ jobs:
   mypy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -58,7 +58,7 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -76,7 +76,7 @@ jobs:
   test-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -92,17 +92,27 @@ jobs:
     # para correr en Ubuntu 18.04–26.04. El runner solo necesita Docker.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Build AppImage (Ubuntu 18.04 / glibc 2.27)
+        env:
+          KPS_APPIMAGE_SIGN: "0"
         run: bash scripts/build_appimage.sh
       - name: Smoke test
         run: ./dist/kps-x86_64.AppImage -h
-      - name: Subir artefacto
+      - name: CI artifact is unsigned
+        run: |
+          sig="$(./dist/kps-x86_64.AppImage --appimage-signature 2>&1 || true)"
+          if grep -q 'BEGIN PGP SIGNATURE' <<<"${sig}"; then
+            echo "El artefacto de CI no debe presentarse como release firmada."
+            exit 1
+          fi
+          echo "AppImage de CI sin firma GPG (esperado)."
+      - name: Subir artefacto sin firma
         uses: actions/upload-artifact@v4
         with:
-          name: kps-x86_64-appimage
+          name: kps-x86_64-appimage-unsigned
           path: |
             dist/kps-x86_64.AppImage
             dist/kps-x86_64.AppImage.zsync

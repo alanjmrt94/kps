@@ -27,6 +27,11 @@ UPDATE_OWNER="${KPS_APPIMAGE_UPDATE_OWNER:-alanjmrt94}"
 UPDATE_REPO="${KPS_APPIMAGE_UPDATE_REPO:-kps}"
 # Clave de firma del proyecto (pública en keys/kps-signing-key.asc).
 GPG_KEY_ID="${KPS_GPG_KEY_ID:-73140C59FF3EBE5D}"
+# SHA256 pineados (python-build-standalone 20261001 / appimagetool continuous 2026-11-06).
+PY_SHA256_X86_64="d2897121f0d0e41ac7fecc241980d5e33025e608ae85f5c253af5b377182dd79"
+PY_SHA256_AARCH64="e818433916979e022f02ff3aa439093055281e5755a6aec4f6407ab2f2e0b8a6"
+APPIMAGETOOL_SHA256_X86_64="e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03"
+APPIMAGETOOL_SHA256_AARCH64="d6a061996de690434996c2a523eafedd0a23780aaf02d69ce364537e71607e94"
 
 log() {
     printf '[kps build] %s\n' "$*"
@@ -35,6 +40,16 @@ log() {
 die() {
     printf '[kps build] ERROR: %s\n' "$*" >&2
     exit 1
+}
+
+verify_sha256() {
+    local expected=$1
+    local file=$2
+    command -v sha256sum >/dev/null 2>&1 || die "Se requiere sha256sum para verificar descargas."
+    if ! echo "${expected}  ${file}" | sha256sum -c --status; then
+        rm -f "${file}"
+        die "SHA256 no coincide para ${file}."
+    fi
 }
 
 require_linux() {
@@ -95,6 +110,8 @@ maybe_reexec_in_docker() {
         -e KPS_APPIMAGE_SIGN=0 \
         -e KPS_APPIMAGE_UPDATE_OWNER="${UPDATE_OWNER}" \
         -e KPS_APPIMAGE_UPDATE_REPO="${UPDATE_REPO}" \
+        -e PY_SHA256_X86_64="${PY_SHA256_X86_64}" \
+        -e PY_SHA256_AARCH64="${PY_SHA256_AARCH64}" \
         -v "${PROJECT_ROOT}:/src:ro" \
         -v "${DIST_DIR}:/out" \
         -v "${PROJECT_ROOT}/build:/build" \
@@ -117,8 +134,8 @@ apt-get install -y -qq libappindicator3-1 gir1.2-appindicator3-0.1 \
 # Python 3.10 portable (glibc antigua; deadsnakes ya no publica 3.10 en 18.04)
 arch="$(uname -m)"
 case "${arch}" in
-  x86_64|amd64) arch=x86_64; py_triple=x86_64-unknown-linux-gnu ;;
-  aarch64|arm64) arch=aarch64; py_triple=aarch64-unknown-linux-gnu ;;
+  x86_64|amd64) arch=x86_64; py_triple=x86_64-unknown-linux-gnu; py_sha="${PY_SHA256_X86_64}" ;;
+  aarch64|arm64) arch=aarch64; py_triple=aarch64-unknown-linux-gnu; py_sha="${PY_SHA256_AARCH64}" ;;
   *) echo "arch no soportada: ${arch}" >&2; exit 1 ;;
 esac
 PY_VER="3.10.22"
@@ -126,6 +143,7 @@ PY_TAG="20261001"
 PY_URL="https://github.com/astral-sh/python-build-standalone/releases/download/${PY_TAG}/cpython-${PY_VER}+${PY_TAG}-${py_triple}-install_only.tar.gz"
 mkdir -p /opt
 wget -q -O /tmp/python.tgz "${PY_URL}"
+echo "${py_sha}  /tmp/python.tgz" | sha256sum -c --status || { echo "SHA256 de Python portable no coincide" >&2; exit 1; }
 tar -xzf /tmp/python.tgz -C /opt
 export PATH="/opt/python/bin:${PATH}"
 # El Python portable trae CFLAGS de un gcc nuevo; el de 18.04 no los entiende.
@@ -183,25 +201,41 @@ warn_icons() {
     fi
 }
 
+appimagetool_sha256() {
+    local arch=$1
+    case "${arch}" in
+        x86_64) echo "${APPIMAGETOOL_SHA256_X86_64}" ;;
+        aarch64) echo "${APPIMAGETOOL_SHA256_AARCH64}" ;;
+        *) die "Sin SHA256 pineado de appimagetool para ${arch}." ;;
+    esac
+}
+
 ensure_appimagetool() {
-    local arch tool_name url
+    local arch tool_name url expected
     arch="$(detect_arch)"
     tool_name="appimagetool-${arch}.AppImage"
+    expected="$(appimagetool_sha256 "${arch}")"
     # appimagetool moderno: embebe type2-runtime estático (sin libfuse2 en el destino)
     url="https://github.com/AppImage/appimagetool/releases/download/continuous/${tool_name}"
 
     mkdir -p "${TOOLS_DIR}"
-    if [[ ! -x "${APPIMAGETOOL}" ]]; then
-        log "Descargando ${tool_name} (AppImage/appimagetool)..."
-        if command -v wget >/dev/null 2>&1; then
-            wget -q -O "${APPIMAGETOOL}" "${url}"
-        elif command -v curl >/dev/null 2>&1; then
-            curl -fsSL -o "${APPIMAGETOOL}" "${url}"
-        else
-            die "Se requiere wget o curl para descargar appimagetool."
+    if [[ -x "${APPIMAGETOOL}" ]]; then
+        if echo "${expected}  ${APPIMAGETOOL}" | sha256sum -c --status; then
+            return 0
         fi
-        chmod +x "${APPIMAGETOOL}"
+        log "appimagetool local no coincide con el SHA256 pineado; se vuelve a bajar."
+        rm -f "${APPIMAGETOOL}"
     fi
+    log "Descargando ${tool_name} (AppImage/appimagetool)..."
+    if command -v wget >/dev/null 2>&1; then
+        wget -q -O "${APPIMAGETOOL}" "${url}"
+    elif command -v curl >/dev/null 2>&1; then
+        curl -fsSL -o "${APPIMAGETOOL}" "${url}"
+    else
+        die "Se requiere wget o curl para descargar appimagetool."
+    fi
+    verify_sha256 "${expected}" "${APPIMAGETOOL}"
+    chmod +x "${APPIMAGETOOL}"
 }
 
 build_pyinstaller() {
