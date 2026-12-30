@@ -1,5 +1,21 @@
 # Release notes
 
+## 2.3.6
+
+**Patch de higiene P2.**
+
+* El AppImage de CI queda marcado como **sin firma**; no es una release GPG
+* PID y log se escriben sin seguir symlinks; docs usan `$XDG_RUNTIME_DIR`
+* `appimagetool` y Python portable se contrastan con SHA256 pineado
+* Autostart solo persiste `$APPIMAGE` si el proceso corre empaquetado y la ruta es de confianza
+* El instalador Windows corre `install.bat` vía `cmd.exe /c` (sin `shell=True`)
+* La regla udev pasa a `99-kps-uinput.rules` y no pisa un `40-uinput.rules` ajeno
+* `ExecStart` y `Exec=` usan quoting de systemd / Desktop Entry; el `.bat` usa quoting de `cmd`
+* El jiggle uinput registra solo ejes relativos (`REL_X`/`REL_Y`)
+* Idle por defecto: **30 s**
+* `install.sh` detecta el grupo `uinput` sin pipeline `grep` bajo `set -e`
+* CI: `actions/checkout` pineado a SHA de v6
+
 ## 2.3.5
 
 **Patch de CI.** Sin publicar.

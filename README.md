@@ -31,9 +31,11 @@ UI language: Spanish and English. Default is `auto` (system locale). Override wi
 
 ## Latest changes
 
-**Working version v2.3.5** — UI ES/EN, no sudo on first run, PPA `stonking`, CI permissions. The published PPA package is still **`kps-idle` 2.2.0-2**.
+**Working version v2.3.6** — P2 hygiene (safe PID/log, udev, AppImage hashes, autostart quoting). The published PPA package is still **`kps-idle` 2.2.0-2**.
 
 **PPA `kps-idle`** — published on [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.2.0-2`, jammy / noble / resolute). Install with `sudo apt install kps-idle`.
+
+Release **v2.3.6** — P2 hygiene: PID/log without following symlinks; udev rule `99-kps-uinput.rules`; pinned SHA256 for AppImage tools; autostart quoting; default idle **30 s**. CI AppImage artifacts are **unsigned**.
 
 Release **v2.3.5** — UI language `auto|es|en`; first run asks you to install deps by hand; uninstall keeps `libx11-6` / `libxss1`; PPA series include `stonking`; CI permissions and pylint stay at 10.00.
 
@@ -78,14 +80,14 @@ Release **v2.0.1** — AppImage patch:
 
 * **AppStream** metadata in the AppImage (validated by `appimagetool`)
 * **`run-appimage`**: prompts to install `libfuse2`; fallback without FUSE
-* **CI:** `build-appimage` job on GitHub Actions (`kps-x86_64.AppImage` artifact)
+* **CI:** `build-appimage` job on GitHub Actions (`kps-x86_64.AppImage` artifact, **unsigned**)
 
 Release **v2.0.0** — minimal deps, packaging, and icons:
 
 * **Linux:** 6 apt packages (no PyGObject or `python-uinput`); D-Bus via `gdbus`/`busctl`; uinput via ctypes
 * **Packaging:** `dist/kps.exe` (Win), `dist/kps.app` (macOS), `dist/kps-*.AppImage` (Linux); `./run-appimage`
 * **Icons:** suite under `assets/icons/` from `image_base.png` / `image_base.icns`; tray `--tray`
-* **Uninstall:** `./run --uninstall` or `./scripts/install.sh --uninstall`
+* **Uninstall:** `./run --uninstall` or `./scripts/install.sh --uninstall`. Uninstall does **not** remove the user from the `uinput` group or delete the udev rule (`uinput` is keyboard/mouse injection).
 * **In-process movement** — no subprocess; fixes Linux import failures
 
 **Migrating from v1.7.x (Linux):** `./run --uninstall -y` (optional) then `./run`. Delete an old `.venv` if it used `--system-site-packages`. See [CHANGES.md](CHANGES.md#200).
@@ -224,7 +226,7 @@ Use `-h` for options. Examples:
     kps -p 3 -v
     kps -q
     kps -n -t 5          # dry-run: probe idle without moving the mouse
-    kps -d --pid-file /tmp/kps.pid   # background (Linux)
+    kps -d --pid-file "$XDG_RUNTIME_DIR/kps.pid"   # background (Linux)
     kps --keyboard-only  # Shift only, no cursor movement
     kps --keyboard       # mouse and keyboard in parallel
     kps --inhibit-only   # OS idle/sleep inhibit only
@@ -263,9 +265,9 @@ Diagnose the environment (uinput, D-Bus idle, inhibit tool, AppImage signature):
 
 Stop the daemon on Linux:
 
-    kill -USR1 $(cat /tmp/kps.pid)
+    kill -USR1 "$(cat "$XDG_RUNTIME_DIR/kps.pid")"
     # or
-    kill -TERM $(cat /tmp/kps.pid)
+    kill -TERM "$(cat "$XDG_RUNTIME_DIR/kps.pid")"
 
 ## Installation details
 
@@ -283,7 +285,7 @@ Stop the daemon on Linux:
 * `libglib2.0-bin` — D-Bus client (`gdbus`) for idle on Wayland/GNOME
 * `libx11-6`, `libxss1` — XScreenSaver fallback on X11
 
-It also configures `/dev/uinput` via udev (`scripts/udev-rules/40-uinput.rules`). **No** PyGObject, build-essential, or `-dev` packages.
+It also configures `/dev/uinput` via udev (`scripts/udev-rules/99-kps-uinput.rules`). **No** PyGObject, build-essential, or `-dev` packages.
 
 ### PPA: Ubuntu Tools (maintainers)
 
@@ -317,7 +319,7 @@ Keep `VERSION` / `DEB_VERSION` in the `Makefile` aligned with `pyproject.toml` a
 
 The AppImage is built on Ubuntu 18.04 (glibc 2.27) via Docker when the host is newer, covering Ubuntu 18.04–26.04. It includes a static runtime (no `libfuse2`) and, when published, a `.zsync` for AppImageUpdate.
 
-**GPG signature:** the build signs the AppImage with the project key if it is in the local keyring (`KPS_GPG_KEY_ID`, default `73140C59FF3EBE5D`). To skip: `KPS_APPIMAGE_SIGN=0`.
+**GPG signature:** the build signs the AppImage with the project key if it is in the local keyring (`KPS_GPG_KEY_ID`, default `73140C59FF3EBE5D`). To skip: `KPS_APPIMAGE_SIGN=0`. GitHub CI builds with signing off; those artifacts are **unsigned** and are not a signed release. `appimagetool` and the portable Python tarball are checked against a pinned SHA256.
 
 ```bash
 # Verify a downloaded AppImage (do not set APPIMAGE_EXTRACT_AND_RUN)
@@ -362,7 +364,7 @@ From source:
 
 1. Run `./scripts/install.sh`. `./run` does not auto-install or ask for sudo. The script:
    - loads the `uinput` kernel module
-   - installs the udev rule in `/etc/udev/rules.d/40-uinput.rules`
+   - installs the udev rule in `/etc/udev/rules.d/99-kps-uinput.rules`
    - adds your user to the `uinput` group
 2. **Log out and back in** (or reboot) so the group takes effect.
 3. Verify access:
@@ -374,7 +376,7 @@ From source:
 
 4. On start, `kps.py` checks imports and opens uinput **without sudo**. If that fails, it prints the next step.
 
-**udev rule** (`scripts/udev-rules/40-uinput.rules`):
+**udev rule** (`scripts/udev-rules/99-kps-uinput.rules`):
 
     SUBSYSTEM=="misc", KERNEL=="uinput", MODE="0660", GROUP="uinput"
 
@@ -389,7 +391,7 @@ Tests and lint:
     pytest          # coverage ≥ 95% on Linux CI (~296 tests)
     pylint kps.py utils/*.py tests/*.py
 
-GitHub CI runs the same checks on every push/PR to `main`/`master`: `lint`, `mypy`, `test-linux` (3.10–3.12), `test-windows`, and **`build-appimage`** (downloadable artifact).
+GitHub CI runs the same checks on every push/PR to `main`/`master`: `lint`, `mypy`, `test-linux` (3.10–3.12), `test-windows`, and **`build-appimage`** (downloadable **unsigned** artifact).
 
 Install as a global command (after `pip install .`):
 
@@ -425,13 +427,13 @@ kps/
 │   ├── verify_icons.sh    # Verify icons before packaging
 │   ├── requirements*.txt
 │   └── udev-rules/
-│       └── 40-uinput.rules
+│       └── 99-kps-uinput.rules
 ├── keys/
 │   └── kps-signing-key.asc  # GPG public key (AppImage / commits)
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.3.5** — i18n, first-run without sudo, stonking, CI. **v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
+**v2.3.6** — P2 hygiene. **v2.3.5** — i18n, first-run without sudo, stonking, CI. **v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
 
 ## Open tasks
 
