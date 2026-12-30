@@ -15,6 +15,7 @@
 * Idle por defecto: **30 s**
 * `install.sh` detecta el grupo `uinput` sin pipeline `grep` bajo `set -e`
 * CI: `actions/checkout` pineado a SHA de v6
+* GitHub Release **v2.3.6** con AppImage firmado; PPA `kps-idle` **2.3.6-1** en jammy, noble, resolute y stonking
 
 ## 2.3.5
 

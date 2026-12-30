@@ -31,9 +31,9 @@ Bandeja: **activo** / **ausente** / **pausado**. Comandos: `kps doctor`, `kps au
 
 ## Últimos cambios
 
-**Versión de trabajo v2.3.6** — higiene P2 (PID/log seguros, udev, hashes AppImage, quoting de autostart). El PPA publicado sigue en **`kps-idle` 2.2.0-2**.
+**Versión de trabajo v2.3.6** — higiene P2 (PID/log seguros, udev, hashes AppImage, quoting de autostart). Upload al PPA: **`kps-idle` 2.3.6-1** (jammy / noble / resolute / stonking). Launchpad todavía puede mostrar **2.2.0-2** hasta terminar esos builds.
 
-**PPA `kps-idle`** — publicado en [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.2.0-2`, jammy / noble / resolute). Instalación: `sudo apt install kps-idle`.
+**PPA `kps-idle`** — subido a [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.6-1`, jammy / noble / resolute / stonking). Instalación: `sudo apt install kps-idle`.
 
 Release **v2.3.6** — higiene P2: PID/log sin seguir symlinks; regla udev `99-kps-uinput.rules`; SHA256 pineado de tools AppImage; quoting de autostart; idle por defecto **30 s**. Los artefactos AppImage de CI van **sin firma**.
 
@@ -164,7 +164,7 @@ Requisito: `python3`; permisos de **Accesibilidad** pueden ser necesarios para p
 
 ### Linux (Debian/Ubuntu) — PPA (recomendado)
 
-PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.2.0-2**.
+PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.3.6-1**.
 
 ```bash
 sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
@@ -289,7 +289,7 @@ Además configura `/dev/uinput` vía udev (`scripts/udev-rules/99-kps-uinput.rul
 
 ### PPA: Ubuntu Tools (maintainers)
 
-PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.2.0-2** (2026-12-27). kps es multi-OS y vive fuera del paraguas ubuntu-tools; el `.deb` de Ubuntu usa el mismo PPA.
+PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.3.6-1** (2026-12-30). kps es multi-OS y vive fuera del paraguas ubuntu-tools; el `.deb` de Ubuntu usa el mismo PPA.
 
 `setup.py` declara metadatos explícitos para setuptools de Ubuntu 22.04.
 `make ppa-series` usa el helper del mantenedor `scripts/ppa-release-series.sh` (local, no va al árbol público).
