@@ -380,17 +380,8 @@ def test_setup_environment_and_autoinstall() -> None:
         mock_venv.return_value.is_dir.return_value = False
         install.setup_environment()
         mock_auto.assert_called_once()
-    with (
-        patch.object(install, "run_platform_install"),
-        patch.object(install, "verify_imports", return_value=True),
-    ):
+    with pytest.raises(RuntimeError, match="Instalalas a mano"):
         install.autoinstall()
-    with (
-        patch.object(install, "run_platform_install"),
-        patch.object(install, "verify_imports", return_value=False),
-    ):
-        with pytest.raises(RuntimeError):
-            install.autoinstall()
 
 
 def test_autoinstall_alias() -> None:

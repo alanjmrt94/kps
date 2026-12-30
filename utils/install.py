@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from utils.const import OsType, VENV_DIR_NAME
+from utils.i18n import t
 
 # Verificación de imports tras instalar (por plataforma)
 _VERIFY_LINUX = """
@@ -117,9 +118,9 @@ def run_platform_install() -> None:
     """Ejecuta el script de instalación del sistema operativo actual."""
     script = platform_install_script()
     if not script.is_file():
-        raise FileNotFoundError(f"No se encontró el script de instalación: {script}")
+        raise FileNotFoundError(t("install.script_missing", script=script))
 
-    print(f"[kps] Ejecutando {script.name}...")
+    print(t("install.run", name=script.name))
     if detect_os() == "windows":
         _run([str(script)], shell=True)
     else:
@@ -139,13 +140,13 @@ def ensure_venv() -> Path:
     path = venv_dir()
     if path.is_dir():
         if detect_os() == "linux" and venv_has_system_site_packages():
-            print("[kps] Recreando venv (ya no se usa --system-site-packages)...")
+            print(t("install.recreate"))
             shutil.rmtree(path)
         else:
-            print(f"[kps] Entorno virtual existente: {path}")
+            print(t("install.venv_exists", path=path))
             return path
 
-    print(f"[kps] Creando entorno virtual en {path}...")
+    print(t("install.venv_create", path=path))
     _run([sys.executable, "-m", "venv", str(path)])
     return path
 
@@ -154,14 +155,14 @@ def install_pip_deps() -> None:
     """Instala dependencias pip en .venv (fallback o uso directo desde Python)."""
     req = requirements_file()
     if not req.is_file():
-        raise FileNotFoundError(f"No se encontró {req}")
+        raise FileNotFoundError(t("install.req_missing", req=req))
 
     ensure_venv()
     pip = venv_pip()
     if not pip.is_file():
-        raise FileNotFoundError(f"No se encontró pip en el venv: {pip}")
+        raise FileNotFoundError(t("install.pip_missing", pip=pip))
 
-    print(f"[kps] Instalando dependencias desde {req.name}...")
+    print(t("install.deps", name=req.name))
     _run([str(pip), "install", "--upgrade", "pip", "wheel", "setuptools"])
     _run([str(pip), "install", "-r", str(req)])
 
@@ -217,27 +218,27 @@ def _run_import_check() -> bool:
 def verify_imports() -> bool:
     """Comprueba que los imports principales funcionan en el venv."""
     if is_bundled():
-        print("[kps] Verificando imports principales...")
+        print(t("install.check"))
         if _import_check_inprocess():
-            print("[kps] OK: imports verificados.")
+            print(t("install.ok"))
             return True
-        print("[kps] ERROR: falló la verificación de imports.")
+        print(t("install.fail"))
         return False
 
     py = venv_python()
     if not py.is_file():
-        print("[kps] ERROR: no existe el intérprete del venv. Ejecuta la instalación primero.")
+        print(t("install.no_venv"))
         return False
 
-    print("[kps] Verificando imports principales...")
+    print(t("install.check"))
     result = _import_check_result()
     if result.returncode != 0:
-        print("[kps] ERROR: falló la verificación de imports.")
+        print(t("install.fail"))
         if result.stderr:
             print(result.stderr.strip())
         return False
 
-    print("[kps] OK: imports verificados.")
+    print(t("install.ok"))
     return True
 
 
@@ -263,22 +264,12 @@ def describe_uinput_issue() -> str:
     """Mensaje de ayuda según el estado de /dev/uinput y el grupo uinput."""
     uinput_dev = Path("/dev/uinput")
     if not uinput_dev.exists():
-        return (
-            "El dispositivo /dev/uinput no existe. "
-            "Ejecuta: sudo modprobe uinput (o ./scripts/install.sh)."
-        )
+        return t("uinput.missing")
     if can_access_uinput():
         return ""
     if is_in_uinput_group():
-        return (
-            "Perteneces al grupo uinput pero aún no tienes acceso efectivo. "
-            "Cierra sesión y vuelve a entrar (o reinicia el equipo)."
-        )
-    return (
-        "No tienes acceso a /dev/uinput. "
-        "Ejecuta: sudo usermod -aG uinput $USER "
-        "(o ./scripts/install.sh) y cierra sesión."
-    )
+        return t("uinput.relogin")
+    return t("uinput.no_access")
 
 
 def verify_uinput_device(*, quiet: bool = False) -> bool:
@@ -288,12 +279,12 @@ def verify_uinput_device(*, quiet: bool = False) -> bool:
 
     if is_bundled():
         if not quiet:
-            print("[kps] Probando acceso uinput (sin sudo)...")
+            print(t("install.uinput_try"))
         if _uinput_check_inprocess():
             if not quiet:
-                print("[kps] OK: uinput operativo sin sudo.")
+                print(t("install.uinput_ok"))
             return True
-        print("[kps] ERROR: uinput no operativo.")
+        print(t("install.uinput_fail"))
         hint = describe_uinput_issue()
         if hint:
             print(f"[kps] {hint}")
@@ -304,7 +295,7 @@ def verify_uinput_device(*, quiet: bool = False) -> bool:
         return False
 
     if not quiet:
-        print("[kps] Probando acceso uinput (sin sudo)...")
+        print(t("install.uinput_try"))
     result = subprocess.run(
         [str(py), "-c", _UINPUT_DEVICE_TEST.strip()],
         capture_output=True,
@@ -313,10 +304,10 @@ def verify_uinput_device(*, quiet: bool = False) -> bool:
     )
     if result.returncode == 0:
         if not quiet:
-            print("[kps] OK: uinput operativo sin sudo.")
+            print(t("install.uinput_ok"))
         return True
 
-    print("[kps] ERROR: uinput no operativo.")
+    print(t("install.uinput_fail"))
     if result.stderr:
         print(result.stderr.strip())
     hint = describe_uinput_issue()
@@ -341,21 +332,16 @@ def verify_runtime() -> None:
         verify_bundled_runtime()
         return
     if not venv_dir().is_dir():
-        raise RuntimeError(
-            "No hay entorno virtual (.venv). Ejecuta ./scripts/install.sh o ./run"
-        )
+        raise RuntimeError(t("install.no_venv_runtime"))
     if not _run_import_check():
-        raise RuntimeError("Los imports no están disponibles en el venv.")
+        raise RuntimeError(t("install.imports_venv"))
     if detect_os() == "linux":
         issue = describe_uinput_issue()
         if issue:
             raise RuntimeError(issue)
         if not verify_uinput_device(quiet=True):
-            raise RuntimeError(
-                "No se pudo usar uinput sin sudo. "
-                "Revisa permisos de /dev/uinput y el grupo uinput."
-            )
-    print("[kps] Entorno listo.")
+            raise RuntimeError(t("install.uinput_perm"))
+    print(t("install.ready"))
 
 
 def verify_setup() -> None:
@@ -372,24 +358,21 @@ def ensure_venv_runtime() -> None:
         return
     if Path(sys.executable).resolve() == vpy.resolve():
         return
-    print(f"[kps] Cambiando al intérprete del venv: {vpy}")
+    print(t("install.switch", path=vpy))
     os.execv(str(vpy), [str(vpy), *sys.argv])
 
 
 def verify_bundled_runtime() -> None:
     """Comprueba imports y uinput cuando kps corre empaquetado (AppImage/.exe)."""
     if not _run_import_check():
-        raise RuntimeError("Los imports no están disponibles en el binario empaquetado.")
+        raise RuntimeError(t("install.imports_bundled"))
     if detect_os() == "linux":
         issue = describe_uinput_issue()
         if issue:
             raise RuntimeError(issue)
         if not verify_uinput_device(quiet=True):
-            raise RuntimeError(
-                "No se pudo usar uinput sin sudo. "
-                "Ejecuta ./scripts/install.sh para permisos de /dev/uinput."
-            )
-    print("[kps] Entorno listo (empaquetado).")
+            raise RuntimeError(t("install.uinput_perm_bundled"))
+    print(t("install.ready_bundled"))
 
 
 def setup_environment() -> None:
@@ -405,18 +388,11 @@ def setup_environment() -> None:
 
 def autoinstall() -> None:
     """
-    Instala dependencias según la plataforma:
-    1. Script install del OS (apt/venv/pip o equivalente)
-    2. Verificación de imports en .venv
+    No lanza sudo ni el script de instalación en el primer arranque.
+    Pide ejecutar el instalador a mano y sale.
     """
-    print("[kps] Iniciando autoinstalación...")
-    run_platform_install()
-    if not verify_imports():
-        raise RuntimeError(
-            "La instalación terminó pero los imports no pasaron la verificación. "
-            "Revisa la salida de install.sh o instala manualmente con ./scripts/install.sh"
-        )
-    print("[kps] Autoinstalación completada.")
+    script = platform_install_script()
+    raise RuntimeError(t("install.missing_deps", script=script))
 
 
 Autoinstall = autoinstall  # compatibilidad con imports antiguos

@@ -19,12 +19,11 @@ APT_PACKAGES=(
 )
 
 # No se desinstala python3 (suele ser dependencia del sistema).
+# Tampoco libx11-6 / libxss1: son libs compartidas del escritorio.
 APT_PACKAGES_UNINSTALL=(
     python3-pip
     python3-venv
     libglib2.0-bin
-    libx11-6
-    libxss1
 )
 
 log() {
