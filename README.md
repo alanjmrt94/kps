@@ -31,11 +31,13 @@ UI language: Spanish and English. Default is `auto` (system locale). Override wi
 
 ## Latest changes
 
-**Working version v2.3.6** — P2 hygiene (safe PID/log, udev, AppImage hashes, autostart quoting). PPA upload: **`kps-idle` 2.3.6-1** (jammy / noble / resolute / stonking). Launchpad may still show **2.2.0-2** until those builds finish.
+**v2.3.6** — P2 hygiene (safe PID/log, udev, AppImage hashes, autostart quoting). Published on [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.6), [PyPI `kps-idle`](https://pypi.org/project/kps-idle/2.3.6/), and PPA **`kps-idle` 2.3.6-1** (jammy / noble / resolute / stonking).
 
-**PPA `kps-idle`** — uploaded to [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.6-1`, jammy / noble / resolute / stonking). Install with `sudo apt install kps-idle`.
+**PPA `kps-idle`** — published on [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.6-1`, jammy / noble / resolute / stonking). Install with `sudo apt install kps-idle`.
 
-Release **v2.3.6** — P2 hygiene: PID/log without following symlinks; udev rule `99-kps-uinput.rules`; pinned SHA256 for AppImage tools; autostart quoting; default idle **30 s**. CI AppImage artifacts are **unsigned**.
+**PyPI** — `pip install kps-idle==2.3.6` (CLI command: `kps`).
+
+Release **v2.3.6** — P2 hygiene: PID/log without following symlinks; udev rule `99-kps-uinput.rules`; pinned SHA256 for AppImage tools; autostart quoting; default idle **30 s**. CI AppImage artifacts are **unsigned**. The signed AppImage is on the GitHub Release.
 
 Release **v2.3.5** — UI language `auto|es|en`; first run asks you to install deps by hand; uninstall keeps `libx11-6` / `libxss1`; PPA series include `stonking`; CI permissions and pylint stay at 10.00.
 
@@ -437,7 +439,7 @@ kps/
 
 ## Open tasks
 
-The project is **feature-complete** as of v2.2.0. These two items remain, but they are **not viable for now** (no Mac at hand / no Apple Developer Program):
+The project is **feature-complete** as of v2.3.6. These two items remain, but they are **not viable for now** (no Mac at hand / no Apple Developer Program):
 
 * **macOS 12+ validation** — run `dist/kps.app` (or `./run-macos`): Quartz idle, pyautogui, and **Accessibility** (Settings → Privacy).
 * **Apple notarization** of the `.app` (`codesign` / `notarytool`; Apple Developer account). The Linux AppImage is already GPG-signed at build time.
