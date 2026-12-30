@@ -7,6 +7,7 @@ import signal
 import threading
 
 from utils.hotkey import parse_function_key, start_hotkey_listener, windows_vk_from_hotkey
+from utils.i18n import t
 
 log = logging.getLogger("kps.shutdown")
 
@@ -27,13 +28,15 @@ class ShutdownController:
         """Motivo de la solicitud de cierre."""
         return self._reason
 
-    def request(self, reason: str = "señal recibida") -> None:
+    def request(self, reason: str | None = None) -> None:
         """Marca el bucle para terminar."""
         if self.requested:
             return
         self.requested = True
+        if reason is None:
+            reason = t("shutdown.default_reason")
         self._reason = reason
-        log.debug("Cierre solicitado: %s", reason)
+        log.debug(t("shutdown.req", reason=reason))
 
     def install_signal_handlers(self) -> None:
         """Registra manejadores para cierre graceful."""
@@ -54,14 +57,11 @@ class ShutdownController:
         if not hotkey:
             return
         if parse_function_key(hotkey) is None:
-            log.warning(
-                "Hotkey '%s' no reconocida; usa F1–F12 (o Ctrl+C / SIGUSR1 en daemon).",
-                hotkey,
-            )
+            log.warning(t("shutdown.hotkey_unknown", hotkey=hotkey))
             return
         self._hotkey_thread = start_hotkey_listener(hotkey, self.request)
         if self._hotkey_thread is not None:
-            log.info("Hotkey de cierre: %s", hotkey.strip().upper())
+            log.info(t("shutdown.hotkey", label=hotkey.strip().upper()))
 
 
 def _windows_hotkey_loop(vk: int, label: str, on_trigger) -> None:

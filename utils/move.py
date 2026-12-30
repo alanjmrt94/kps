@@ -7,6 +7,7 @@ from pathlib import Path
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from utils.i18n import t  # pylint: disable=wrong-import-position
 from utils.uinput_device import (  # pylint: disable=wrong-import-position
     BTN_LEFT,
     BTN_RIGHT,
@@ -34,14 +35,10 @@ def main() -> int:
         time.sleep(1)
         move_once()
     except PermissionError:
-        print(
-            "[kps move] ERROR: permiso denegado en /dev/uinput. "
-            "Ejecuta ./scripts/install.sh y vuelve a iniciar sesión.",
-            file=sys.stderr,
-        )
+        print(t("move.perm"), file=sys.stderr)
         return 1
     except OSError as error:
-        print(f"[kps move] ERROR: no se pudo usar uinput: {error}", file=sys.stderr)
+        print(t("move.uinput", error=error), file=sys.stderr)
         return 1
     return 0
 

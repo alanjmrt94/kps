@@ -8,6 +8,8 @@ import shutil
 import subprocess
 from typing import Callable
 
+from utils.i18n import t
+
 log = logging.getLogger("kps.dbus_idle")
 
 _DBUS_ERROR = re.compile(
@@ -96,10 +98,7 @@ def _pick_caller() -> Callable[[str, str, str, str], int]:
         if shutil.which(name):
             log.debug("D-Bus idle: usando %s", name)
             return caller
-    raise DBusIdleError(
-        "No hay cliente D-Bus (gdbus, busctl ni dbus-send). "
-        "Instala libglib2.0-bin o dbus."
-    )
+    raise DBusIdleError(t("dbus.no_client"))
 
 
 def get_session_idle_ms(dest: str, path: str, interface: str, method: str) -> int:

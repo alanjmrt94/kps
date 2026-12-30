@@ -19,13 +19,16 @@ from utils.const import (
     PULSE_MOUSE,
 )
 
+from utils.i18n import t
+
 log = logging.getLogger("kps.config")
 
 
 def default_config_path() -> Path:
     """Ruta por defecto del archivo de configuración del usuario."""
     if sys.platform == "win32":
-        base = Path(os.environ.get("APPDATA", Path.home()))
+        appdata = os.environ.get("APPDATA")
+        base = Path(appdata) if appdata else Path.home()
         return base / "kps" / CONFIG_FILENAME
     xdg_config = os.environ.get("XDG_CONFIG_HOME")
     if xdg_config:
@@ -122,7 +125,7 @@ def _coerce_file_values(section: dict[str, Any]) -> dict[str, Any]:
         "inhibit_only",
         "tray",
     )
-    str_keys = ("log_file", "pid_file", "hotkey", "profile", "pulse")
+    str_keys = ("log_file", "pid_file", "hotkey", "profile", "pulse", "lang")
 
     for key in int_keys:
         if key in section:
@@ -169,15 +172,15 @@ def load_config_document(path: Path | None = None) -> dict[str, Any]:
         text = cfg_path.read_text(encoding="utf-8")
         data = _parse_toml(text)
     except (OSError, ValueError) as error:
-        log.warning("No se pudo leer %s: %s", cfg_path, error)
+        log.warning(t("cfg.read_fail", path=cfg_path, error=error))
         return {"kps": {}, "profiles": {}}
 
     section = data.get("kps", {})
     if not isinstance(section, dict):
-        log.warning("Sección [kps] inválida en %s", cfg_path)
+        log.warning(t("cfg.invalid", path=cfg_path))
         return {"kps": {}, "profiles": {}}
 
-    log.debug("Configuración cargada desde %s", cfg_path)
+    log.debug(t("cfg.loaded", path=cfg_path))
     return {
         "kps": _coerce_file_values(section),
         "profiles": _coerce_profiles(data.get("profiles", {})),
@@ -195,7 +198,7 @@ def apply_profile(
         return merged
     overlay = profiles.get(name)
     if overlay is None:
-        log.warning("Perfil %r no encontrado en la configuración.", name)
+        log.warning(t("cfg.profile_missing", name=name))
         merged["profile"] = name
         return merged
     merged.update(overlay)
@@ -235,4 +238,5 @@ def file_defaults(path: Path | None = None, profile: str | None = None) -> dict[
         "profile": loaded.get("profile"),
         "schedule_start": loaded.get("schedule_start"),
         "schedule_end": loaded.get("schedule_end"),
+        "lang": loaded.get("lang", "auto"),
     }

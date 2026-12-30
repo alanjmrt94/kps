@@ -7,6 +7,8 @@ import sys
 import threading
 from typing import Callable
 
+from utils.i18n import t
+
 log = logging.getLogger("kps.hotkey")
 
 
@@ -58,7 +60,7 @@ def _windows_vk_loop(vk: int, label: str, on_trigger: Callable[[str], None]) -> 
 
     user32 = ctypes.windll.user32  # type: ignore[attr-defined]
     if not user32.RegisterHotKey(None, 1, 0, vk):
-        log.warning("No se pudo registrar hotkey %s", label)
+        log.warning(t("hotkey.register_fail", label=label))
         return
     try:
         msg = ctypes.wintypes.MSG()
@@ -78,17 +80,12 @@ def _start_pynput(label: str, on_trigger: Callable[[str], None]) -> threading.Th
     try:
         from pynput import keyboard  # pylint: disable=import-outside-toplevel
     except ImportError:
-        log.warning(
-            "Hotkey %s requiere pynput "
-            "(sudo apt install python3-pynput o pip install pynput). "
-            "Usa Ctrl+C o SIGUSR1.",
-            label,
-        )
+        log.warning(t("hotkey.pynput", label=label))
         return None
 
     target = getattr(keyboard.Key, label.lower(), None)
     if target is None:
-        log.warning("Hotkey %s no reconocida.", label)
+        log.warning(t("hotkey.unknown", label=label))
         return None
 
     def on_press(key: object) -> None:

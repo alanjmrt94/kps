@@ -74,7 +74,7 @@ def test_start_hotkey_logs_when_registered() -> None:
     with patch("utils.shutdown.start_hotkey_listener", return_value=mock_thread):
         with patch("utils.shutdown.log") as mock_log:
             ShutdownController().start_hotkey_listener("f1")
-            mock_log.info.assert_called_once_with("Hotkey de cierre: %s", "F1")
+            mock_log.info.assert_called_once_with("Hotkey de cierre: F1")
 
 
 def test_start_hotkey_non_windows() -> None:

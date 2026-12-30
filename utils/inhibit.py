@@ -8,6 +8,8 @@ import subprocess
 import sys
 from typing import Any
 
+from utils.i18n import t
+
 log = logging.getLogger("kps.inhibit")
 
 # WinAPI SetThreadExecutionState
@@ -43,7 +45,7 @@ class IdleInhibit:
             return self._start_unix(["caffeinate", "-dims"])
         inhibit = shutil.which("systemd-inhibit")
         if not inhibit:
-            log.warning("systemd-inhibit no está en PATH; no se inhibe el idle del SO.")
+            log.warning(t("inhibit.missing"))
             return False
         return self._start_unix(
             [
@@ -84,29 +86,31 @@ class IdleInhibit:
                 start_new_session=True,
             )
         except OSError as error:
-            log.warning("No se pudo inhibir idle/sleep: %s", error)
+            log.warning(t("inhibit.fail", error=error))
             self._process = None
             return False
-        log.debug("Inhibición activa: %s (PID %s)", cmd[0], self._process.pid)
+        log.debug(t("inhibit.active", cmd=cmd[0], pid=self._process.pid))
         return True
 
     def _start_windows(self) -> bool:
         try:
             import ctypes  # pylint: disable=import-outside-toplevel
 
-            ctypes.windll.kernel32.SetThreadExecutionState(_ES_IDLE_STATUS)  # type: ignore[attr-defined]
+            set_state = ctypes.windll.kernel32.SetThreadExecutionState
+            set_state(_ES_IDLE_STATUS)  # type: ignore[attr-defined]
         except (AttributeError, OSError) as error:
-            log.warning("SetThreadExecutionState falló: %s", error)
+            log.warning(t("inhibit.win_fail", error=error))
             return False
         self._windows_active = True
-        log.debug("Inhibición activa: SetThreadExecutionState")
+        log.debug(t("inhibit.win_active"))
         return True
 
     def _stop_windows(self) -> None:
         try:
             import ctypes  # pylint: disable=import-outside-toplevel
 
-            ctypes.windll.kernel32.SetThreadExecutionState(_ES_CONTINUOUS)  # type: ignore[attr-defined]
+            set_state = ctypes.windll.kernel32.SetThreadExecutionState
+            set_state(_ES_CONTINUOUS)  # type: ignore[attr-defined]
         except (AttributeError, OSError):
             pass
         self._windows_active = False

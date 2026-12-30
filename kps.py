@@ -4,6 +4,7 @@ import os
 import sys
 
 from utils.cli import parse_args, print_banner, setup_logging
+from utils.i18n import t
 from utils.version import App_version
 from utils.daemon import remove_pid_file, spawn_daemon, write_pid_file
 from utils.install import setup_environment
@@ -45,7 +46,7 @@ def main() -> None:
 
     if config.pid_file:
         write_pid_file(config.pid_file)
-        log.debug("PID %s escrito en %s", os.getpid(), config.pid_file)
+        log.debug("%s", t("app.pid_written", pid=os.getpid(), path=config.pid_file))
 
     try:
         if config.tray:
@@ -59,7 +60,7 @@ def main() -> None:
 
             run_with_tray(
                 f"kps {App_version()}",
-                lambda: shutdown.request("bandeja"),
+                lambda: shutdown.request(t("app.tray_quit")),
                 _worker,
                 status=status,
             )
@@ -70,7 +71,7 @@ def main() -> None:
         sys.exit(1)
     except KeyboardInterrupt:
         shutdown.request("Ctrl+C")
-        log.info("Detenido por el usuario.")
+        log.info("%s", t("app.stopped_user"))
     finally:
         remove_pid_file(config.pid_file)
 

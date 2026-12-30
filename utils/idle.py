@@ -30,6 +30,8 @@ import sys
 import time
 from typing import TYPE_CHECKING, Protocol, cast
 
+from utils.i18n import t
+
 log = logging.getLogger('kps.u.idle')
 
 
@@ -249,37 +251,35 @@ if sys.platform not in ('win32', 'darwin'):
             """Elige el mejor monitor idle disponible (D-Bus o XScreenSaver)."""
             try:
                 monitor = DBusFreedesktopIdleMonitor()
-                log.info('Monitor idle: D-Bus (org.freedesktop.ScreenSaver)')
+                log.info(t("idle.dbus_ss"))
                 return monitor
             except DBusIdleError as error:
-                log.debug('D-Bus ScreenSaver no disponible: %s', error)
+                log.debug(t("idle.dbus_ss_fail", error=error))
 
             try:
                 monitor = DBusGnomeIdleMonitor()
-                log.info('Monitor idle: D-Bus (org.gnome.Mutter.IdleMonitor)')
+                log.info(t("idle.mutter"))
                 return monitor
             except DBusIdleError as error:
-                log.debug('D-Bus Mutter IdleMonitor no disponible: %s', error)
+                log.debug(t("idle.mutter_fail", error=error))
 
             try:
                 monitor = DBusMateIdleMonitor()
-                log.info('Monitor idle: D-Bus (org.mate.ScreenSaver)')
+                log.info(t("idle.mate"))
                 return monitor
             except DBusIdleError as error:
-                log.debug('D-Bus MATE ScreenSaver no disponible: %s', error)
+                log.debug(t("idle.mate_fail", error=error))
 
             if app.is_wayland_session():
-                log.warning(
-                    'Sin monitor idle en Wayland (D-Bus no disponible). '
-                    'Usa sesión X11 o un compositor con D-Bus idle.')
+                log.warning(t("idle.wayland_none"))
                 return None
 
             try:
                 monitor = XssIdleMonitor()
-                log.info('Monitor idle: XScreenSaver (X11)')
+                log.info(t("idle.xss"))
                 return monitor
             except OSError as error:
-                log.debug('XScreenSaver no disponible: %s', error)
+                log.debug(t("idle.xss_fail", error=error))
             return None
 
     Monitor = cast("_MonitorApi", LinuxIdleMonitor())

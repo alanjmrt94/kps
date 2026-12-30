@@ -25,6 +25,7 @@ from utils.install import project_root
 from utils.keyboard_pulse import pulse_shift
 from utils.schedule import schedule_allows
 from utils.shutdown import ShutdownController
+from utils.i18n import t
 from utils.status import PresenceStatus, StatusHub
 
 log = logging.getLogger("kps.runner")
@@ -67,11 +68,11 @@ def _run_move_inprocess() -> None:
             move_once()
             rc = 0
     except (OSError, PermissionError) as error:
-        log.error("%s — no se pudo mover el ratón: %s", now_timestamp(), error)
+        log.error(t("run.move_fail", ts=now_timestamp(), error=error))
         return
 
     if rc != 0:
-        log.error("%s — no se pudo mover el ratón.", now_timestamp())
+        log.error(t("run.move_fail_plain", ts=now_timestamp()))
 
 
 def interruptible_sleep(seconds: float, shutdown: ShutdownController) -> bool:
@@ -105,9 +106,9 @@ def _sync_inhibit(config: KpsConfig, inhibitor: IdleInhibit, paused: bool) -> No
         return
     if not inhibitor.running:
         if inhibitor.start():
-            log.info("Inhibición idle/sleep del SO activa.")
+            log.info(t("run.inhibit_on"))
         else:
-            log.warning("No se pudo inhibir idle/sleep del SO.")
+            log.warning(t("run.inhibit_fail"))
 
 
 def run_loop(  # pylint: disable=too-many-branches
@@ -128,14 +129,16 @@ def run_loop(  # pylint: disable=too-many-branches
     monitor_ok = Monitor.is_available()
 
     if config.pulse != PULSE_INHIBIT and not monitor_ok:
-        log.error("Monitor de inactividad no disponible en esta plataforma.")
+        log.error(t("run.monitor_missing"))
         sys.exit(1)
 
     log.info(
-        "Presencia tras %s s de inactividad (sondeo cada %s s, pulso=%s).",
-        config.away_time,
-        config.poll_interval,
-        config.pulse,
+        t(
+            "run.presence",
+            away=config.away_time,
+            poll=config.poll_interval,
+            pulse=config.pulse,
+        )
     )
 
     try:
@@ -144,7 +147,7 @@ def run_loop(  # pylint: disable=too-many-branches
             _sync_inhibit(config, inhibitor, paused)
             if paused:
                 hub.set(PresenceStatus.PAUSED)
-                log.debug("%s — Fuera de horario del perfil; pausado.", now_timestamp())
+                log.debug(t("run.paused", ts=now_timestamp()))
                 if interruptible_sleep(config.poll_interval, ctrl):
                     break
                 continue
@@ -160,35 +163,37 @@ def run_loop(  # pylint: disable=too-many-branches
                 hub.set(PresenceStatus.AWAY)
                 if config.dry_run:
                     log.info(
-                        "%s — Inactividad %s s (> %s s). Dry-run: sin pulso.",
-                        now_timestamp(),
-                        seconds,
-                        config.away_time,
+                        t(
+                            "run.dry",
+                            ts=now_timestamp(),
+                            idle=seconds,
+                            away=config.away_time,
+                        )
                     )
                 elif config.pulse == PULSE_INHIBIT:
                     log.debug(
-                        "%s — Inactividad %s s; inhibit activo (sin pulso).",
-                        now_timestamp(),
-                        seconds,
+                        t("run.inhibit_idle", ts=now_timestamp(), idle=seconds)
                     )
                 else:
                     log.info(
-                        "%s — Inactividad %s s (> %s s). Pulso (%s)...",
-                        now_timestamp(),
-                        seconds,
-                        config.away_time,
-                        config.pulse,
+                        t(
+                            "run.pulse",
+                            ts=now_timestamp(),
+                            idle=seconds,
+                            away=config.away_time,
+                            pulse=config.pulse,
+                        )
                     )
                     emit_presence(config)
                 if interruptible_sleep(config.poll_interval, ctrl):
                     break
             else:
                 hub.set(PresenceStatus.ACTIVE)
-                log.debug("%s — Actividad detectada (%s s idle)", now_timestamp(), seconds)
+                log.debug(t("run.active", ts=now_timestamp(), idle=seconds))
                 if interruptible_sleep(config.poll_interval, ctrl):
                     break
     finally:
         inhibitor.stop()
 
-    reason = ctrl.reason or "señal de cierre"
-    log.info("Detenido (%s).", reason)
+    reason = ctrl.reason or t("run.default_reason")
+    log.info(t("run.stopped", reason=reason))

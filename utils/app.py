@@ -6,6 +6,7 @@ import logging
 import os
 
 from utils.const import Display
+from utils.i18n import t
 
 log = logging.getLogger("kps.app")
 
@@ -29,5 +30,5 @@ def is_display(display: Display) -> bool:
     if os.environ.get("DISPLAY"):
         return True
 
-    log.warning("No se detectó DISPLAY; asumiendo sesión no-X11")
+    log.warning(t("app.no_display"))
     return False

@@ -6,6 +6,14 @@ from pathlib import Path
 
 import pytest
 
+from utils.i18n import set_language
+
+
+@pytest.fixture(autouse=True)
+def _kps_lang_es() -> None:
+    """Los tests existentes asumen mensajes en español."""
+    set_language("es")
+
 
 @pytest.fixture
 def sample_config(tmp_path: Path) -> Path:

@@ -6,6 +6,8 @@ import logging
 import sys
 from pathlib import Path
 
+from utils.i18n import t
+
 log = logging.getLogger("kps.icons")
 
 ICON_NAME = "kps"
@@ -89,12 +91,12 @@ def load_tray_image():  # type: ignore[no-untyped-def]
     """Carga PIL.Image para pystray o None si no hay icono."""
     path = tray_icon_path()
     if path is None:
-        log.debug("Sin icono de bandeja en assets/icons; se usa color plano.")
+        log.debug(t("icon.missing"))
         return None
     try:
         from PIL import Image  # pylint: disable=import-outside-toplevel
 
         return Image.open(path).convert("RGBA")
     except OSError as error:
-        log.warning("No se pudo cargar icono de bandeja %s: %s", path, error)
+        log.warning(t("icon.load_fail", path=path, error=error))
         return None

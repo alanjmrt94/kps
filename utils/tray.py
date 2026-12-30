@@ -6,6 +6,7 @@ import logging
 import threading
 from typing import Any, Callable
 
+from utils.i18n import t
 from utils.status import PresenceStatus, StatusHub
 
 log = logging.getLogger("kps.tray")
@@ -19,7 +20,13 @@ _STATUS_COLORS = {
 
 def tray_title(base: str, state: PresenceStatus | str) -> str:
     """Título del icono: versión + estado."""
-    return f"{base} — {state}"
+    labels = {
+        PresenceStatus.ACTIVE: t("status.active"),
+        PresenceStatus.AWAY: t("status.away"),
+        PresenceStatus.PAUSED: t("status.paused"),
+    }
+    shown = labels.get(state, str(state)) if isinstance(state, PresenceStatus) else str(state)
+    return f"{base} — {shown}"
 
 
 def tint_tray_image(image: Any, color: tuple[int, int, int, int]) -> Any:
@@ -61,11 +68,7 @@ def run_with_tray(
     try:
         import pystray  # pylint: disable=import-outside-toplevel
     except ImportError as error:
-        raise RuntimeError(
-            "Modo tray requiere pystray: "
-            "sudo apt install python3-pystray (PPA kps-idle) "
-            "o pip install \"kps-idle[gui]\""
-        ) from error
+        raise RuntimeError(t("tray.need_pystray")) from error
 
     hub = status or StatusHub()
     base_image = _base_image()
@@ -100,5 +103,5 @@ def run_with_tray(
     worker.start()
     watcher = threading.Thread(target=_watch, name="kps-tray-status", daemon=True)
     watcher.start()
-    log.info("Bandeja del sistema activa.")
+    log.info(t("tray.active"))
     icon.run()

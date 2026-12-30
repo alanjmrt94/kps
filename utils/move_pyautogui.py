@@ -3,6 +3,8 @@
 import sys
 import time
 
+from utils.i18n import t
+
 
 def jiggle_cursor() -> int:
     """Realiza un pequeño movimiento horizontal del cursor."""
@@ -15,6 +17,6 @@ def jiggle_cursor() -> int:
             pyautogui.moveTo(x + dx, y, duration=0.2)
             time.sleep(0.5)
     except OSError as error:
-        print(f"[kps move] ERROR: {error}", file=sys.stderr)
+        print(t("move.pyauto", error=error), file=sys.stderr)
         return 1
     return 0

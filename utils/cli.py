@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from utils.config_file import default_config_path, file_defaults
+from utils.i18n import set_language, t
 from utils.const import (
     DEFAULT_AWAY_TIME,
     DEFAULT_POLL_INTERVAL,
@@ -51,72 +52,65 @@ def build_parser(defaults: dict | None = None) -> argparse.ArgumentParser:
     """Construye el parser de argumentos."""
     cfg = defaults or {}
     parser = argparse.ArgumentParser(
-        description=(
-            "Mantiene el cursor activo cuando estás ausente para evitar inactividad. "
-            "El programa espera inactividad y mueve el ratón en segundo plano."
-        ),
+        description=t("cli.description"),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        epilog=(
-            "Subcomandos: kps doctor · kps autostart enable|disable|status. "
-            "Pulso: --pulse mouse|keyboard|both|inhibit "
-            "(o --keyboard / --keyboard-only / --inhibit-only)."
-        ),
+        epilog=t("cli.epilog"),
     )
     parser.add_argument(
         "command",
         nargs="?",
         default="run",
         choices=("run", "doctor", "autostart"),
-        help="Acción: ejecutar, diagnosticar o configurar arranque",
+        help=t("cli.command"),
     )
     parser.add_argument(
         "autostart_action",
         nargs="?",
         default="status",
         choices=("enable", "disable", "status"),
-        help="Acción de autostart (solo con 'autostart')",
+        help=t("cli.autostart_action"),
     )
     parser.add_argument(
         "-t",
         "--time",
         type=int,
         default=cfg.get("away_time", DEFAULT_AWAY_TIME),
-        help="Segundos de inactividad antes de mover el ratón",
+        help=t("cli.time"),
     )
     parser.add_argument(
         "-p",
         "--poll",
         type=int,
         default=cfg.get("poll_interval", DEFAULT_POLL_INTERVAL),
-        help="Intervalo de sondeo en segundos",
+        help=t("cli.poll"),
     )
     parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
         default=cfg.get("verbose", False),
-        help="Salida detallada (DEBUG)",
+        help=t("cli.verbose"),
     )
     parser.add_argument(
         "-q",
         "--quiet",
         action="store_true",
         default=cfg.get("quiet", False),
-        help="Solo mensajes WARNING o superiores",
+        help=t("cli.quiet"),
     )
     parser.add_argument(
         "-n",
         "--dry-run",
         action="store_true",
         default=cfg.get("dry_run", False),
-        help="Detectar inactividad sin mover el ratón",
+        help=t("cli.dry_run"),
     )
     parser.add_argument(
         "-d",
         "--daemon",
         action="store_true",
         default=cfg.get("daemon", False),
-        help="Ejecutar en segundo plano",
+        help=t("cli.daemon"),
     )
     parser.add_argument(
         "--foreground",
@@ -128,63 +122,69 @@ def build_parser(defaults: dict | None = None) -> argparse.ArgumentParser:
         type=Path,
         default=None,
         metavar="PATH",
-        help=f"Archivo de configuración (default: {default_config_path()})",
+        help=t("cli.config", path=default_config_path()),
     )
     parser.add_argument(
         "--profile",
         default=cfg.get("profile"),
         metavar="NAME",
-        help="Perfil TOML (p. ej. work, night)",
+        help=t("cli.profile"),
     )
     parser.add_argument(
         "--log-file",
         type=Path,
         default=cfg.get("log_file"),
         metavar="PATH",
-        help="Escribir logs también en un archivo",
+        help=t("cli.log_file"),
     )
     parser.add_argument(
         "--pid-file",
         type=Path,
         default=cfg.get("pid_file"),
         metavar="PATH",
-        help="Ruta del archivo PID (útil con --daemon)",
+        help=t("cli.pid_file"),
     )
     parser.add_argument(
         "--hotkey",
         default=cfg.get("hotkey"),
         metavar="KEY",
-        help="Tecla de cierre (F1–F12; Linux/macOS requiere pynput)",
+        help=t("cli.hotkey"),
     )
     parser.add_argument(
         "--pulse",
         choices=PULSE_MODES,
         default=cfg.get("pulse", PULSE_MOUSE),
-        help="Ratón, teclado, ambos, o solo inhibir sleep/idle del SO",
+        help=t("cli.pulse"),
     )
     parser.add_argument(
         "--keyboard",
         action="store_true",
         default=False,
-        help="Pulso de Shift además del ratón (equivale a --pulse both)",
+        help=t("cli.keyboard"),
     )
     parser.add_argument(
         "--keyboard-only",
         action="store_true",
         default=False,
-        help="Solo pulso de teclado, sin mover el cursor",
+        help=t("cli.keyboard_only"),
     )
     parser.add_argument(
         "--inhibit-only",
         action="store_true",
         default=False,
-        help="Solo inhibir idle/sleep del SO (sin ratón ni teclado)",
+        help=t("cli.inhibit_only"),
     )
     parser.add_argument(
         "--tray",
         action="store_true",
         default=cfg.get("tray", False),
-        help="Icono en bandeja (python3-pystray o pip install \"kps-idle[gui]\")",
+        help=t("cli.tray"),
+    )
+    parser.add_argument(
+        "--lang",
+        default=cfg.get("lang", "auto"),
+        choices=("auto", "es", "en"),
+        help=t("cli.lang"),
     )
     return parser
 
@@ -207,28 +207,29 @@ def parse_args(argv: list[str] | None = None) -> KpsConfig:
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--config", type=Path, default=None)
     pre.add_argument("--profile", default=None)
+    pre.add_argument("--lang", default=None)
     pre_args, _ = pre.parse_known_args(raw_argv)
     config_path = pre_args.config or default_config_path()
     defaults = file_defaults(config_path, profile=pre_args.profile)
+    set_language(pre_args.lang or str(defaults.get("lang") or "auto"))
 
     args = build_parser(defaults).parse_args(raw_argv)
+    set_language(getattr(args, "lang", "auto"))
 
     if args.command == "run":
         if args.time < 1:
-            build_parser(defaults).error("El tiempo de inactividad debe ser al menos 1 segundo.")
+            build_parser(defaults).error(t("cli.err_time"))
         if args.poll < 1:
-            build_parser(defaults).error("El intervalo de sondeo debe ser al menos 1 segundo.")
+            build_parser(defaults).error(t("cli.err_poll"))
         if args.verbose and args.quiet:
-            build_parser(defaults).error("No se pueden usar --verbose y --quiet a la vez.")
+            build_parser(defaults).error(t("cli.err_verbose_quiet"))
         pulse_aliases = [
             flag
             for flag in ("--keyboard", "--keyboard-only", "--inhibit-only")
             if flag in raw_argv
         ]
         if len(pulse_aliases) > 1:
-            build_parser(defaults).error(
-                "Usá solo uno de --keyboard, --keyboard-only o --inhibit-only."
-            )
+            build_parser(defaults).error(t("cli.err_pulse_aliases"))
 
     hotkey = args.hotkey.strip() if args.hotkey else None
     pulse = _pulse_from_args(args, raw_argv)
@@ -287,18 +288,18 @@ def print_banner(log: logging.Logger, config: KpsConfig) -> None:
     if config.config_path:
         log.info("Config: %s", config.config_path)
     if config.profile:
-        log.info("Perfil: %s", config.profile)
+        log.info(t("banner.profile"), config.profile)
     if config.schedule_start or config.schedule_end:
-        log.info("Horario: %s–%s", config.schedule_start or "*", config.schedule_end or "*")
+        log.info(t("banner.schedule"), config.schedule_start or "*", config.schedule_end or "*")
     if config.dry_run:
-        log.info("Modo dry-run: no se moverá el ratón.")
+        log.info(t("banner.dry_run"))
     if config.daemon and config.foreground:
-        log.info("Proceso en segundo plano.")
+        log.info(t("banner.daemon"))
     if config.pulse == PULSE_KEYBOARD:
-        log.info("Pulso: solo teclado (sin mover el cursor).")
+        log.info(t("banner.pulse_keyboard"))
     elif config.pulse == PULSE_BOTH:
-        log.info("Pulso: ratón y teclado en paralelo.")
+        log.info(t("banner.pulse_both"))
     elif config.pulse == PULSE_INHIBIT:
-        log.info("Modo inhibit: solo idle/sleep del SO (sin ratón ni teclado).")
+        log.info(t("banner.pulse_inhibit"))
     if config.tray:
-        log.info("Modo bandeja del sistema.")
+        log.info(t("banner.tray"))

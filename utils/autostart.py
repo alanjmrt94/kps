@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from utils.i18n import t
 from utils.install import is_bundled, project_root
 
 DESKTOP_NAME = "kps.desktop"
@@ -195,16 +196,14 @@ def enable_linux() -> list[str]:
     notes: list[str] = []
     desktop = xdg_autostart_path()
     _write(desktop, desktop_entry(cmd))
-    notes.append(f"XDG: {desktop}")
+    notes.append(t("autostart.xdg", path=desktop))
     unit = systemd_user_path()
     _write(unit, systemd_unit(cmd))
-    notes.append(f"systemd: {unit}")
+    notes.append(t("autostart.systemd", path=unit))
     if _systemctl_user("daemon-reload") and _systemctl_user("enable", "--now", SYSTEMD_UNIT):
-        notes.append("systemctl --user enable --now kps.service")
+        notes.append(t("autostart.systemd_ok"))
     else:
-        notes.append(
-            "systemd no disponible o sin sesión; el .desktop de XDG basta al iniciar sesión."
-        )
+        notes.append(t("autostart.systemd_fallback"))
     return notes
 
 
@@ -213,11 +212,11 @@ def disable_linux() -> list[str]:
     notes: list[str] = []
     _systemctl_user("disable", "--now", SYSTEMD_UNIT)
     if _remove(systemd_user_path()):
-        notes.append(f"eliminado {systemd_user_path()}")
+        notes.append(t("autostart.removed", path=systemd_user_path()))
     if _remove(xdg_autostart_path()):
-        notes.append(f"eliminado {xdg_autostart_path()}")
+        notes.append(t("autostart.removed", path=xdg_autostart_path()))
     if not notes:
-        notes.append("no había archivos de autostart")
+        notes.append(t("autostart.none_linux"))
     return notes
 
 
@@ -234,7 +233,7 @@ def enable_macos() -> list[str]:
         )
     except (OSError, subprocess.TimeoutExpired):
         pass
-    return [f"LaunchAgent: {path}"]
+    return [t("autostart.launchagent", path=path)]
 
 
 def disable_macos() -> list[str]:
@@ -250,23 +249,23 @@ def disable_macos() -> list[str]:
     except (OSError, subprocess.TimeoutExpired):
         pass
     if _remove(path):
-        return [f"eliminado {path}"]
-    return ["no había LaunchAgent"]
+        return [t("autostart.removed", path=path)]
+    return [t("autostart.none_macos")]
 
 
 def enable_windows() -> list[str]:
     """Instala script en la carpeta Inicio."""
     path = windows_startup_path()
     _write(path, windows_bat(launch_command()))
-    return [f"Inicio: {path}"]
+    return [t("autostart.startup", path=path)]
 
 
 def disable_windows() -> list[str]:
     """Quita el script de Inicio."""
     path = windows_startup_path()
     if _remove(path):
-        return [f"eliminado {path}"]
-    return ["no había script de Inicio"]
+        return [t("autostart.removed", path=path)]
+    return [t("autostart.none_windows")]
 
 
 def status_paths() -> list[tuple[str, Path, bool]]:
@@ -287,13 +286,13 @@ def run_autostart(action: str) -> int:
     """enable / disable / status. Código 0 si ok."""
     action = (action or "status").strip().lower()
     if action not in ("enable", "disable", "status"):
-        sys.stderr.write("Uso: kps autostart enable|disable|status\n")
+        sys.stderr.write(t("autostart.usage") + "\n")
         return 2
 
     if action == "status":
-        print(f"Comando: {quoted_exec(launch_command())}")
+        print(t("autostart.command", cmd=quoted_exec(launch_command())))
         for label, path, exists in status_paths():
-            mark = "sí" if exists else "no"
+            mark = t("autostart.yes") if exists else t("autostart.no")
             print(f"{label}: {mark} ({path})")
         return 0
 
@@ -304,7 +303,7 @@ def run_autostart(action: str) -> int:
     else:
         notes = enable_linux() if action == "enable" else disable_linux()
 
-    verb = "Autostart activado" if action == "enable" else "Autostart desactivado"
+    verb = t("autostart.enabled") if action == "enable" else t("autostart.disabled")
     print(verb)
     for note in notes:
         print(f"  {note}")

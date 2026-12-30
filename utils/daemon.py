@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from utils.i18n import t
 from utils.install import is_bundled, project_root
 
 _FOREGROUND_FLAG = "--foreground"
@@ -57,9 +58,9 @@ def spawn_daemon(argv: list[str] | None = None) -> None:
         kwargs["stderr"] = subprocess.DEVNULL
 
     process = subprocess.Popen(cmd, **kwargs)  # pylint: disable=consider-using-with
-    print(f"[kps] Ejecutando en segundo plano (PID {process.pid}).")
+    print(t("daemon.bg", pid=process.pid))
     if sys.platform != "win32":
-        print("[kps] Detener: kill -TERM", process.pid, "o kill -USR1", process.pid)
+        print(t("daemon.stop", pid=process.pid))
     sys.exit(0)
 
 
