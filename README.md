@@ -8,7 +8,7 @@ Keep moving the cursor if you are away to avoid inactivity.
 
 * Supports **Windows**, **Linux** and **macOS**.
 * On Linux, supports both **X11** and **Wayland**.
-* **Auto-installs dependencies** via platform scripts and a virtualenv.
+* **Installs dependencies** via platform scripts and a virtualenv. First run does not call sudo.
 * Requires **Python 3.10+**.
 * Scheduled **profiles**, tray status, mouse/keyboard/`both`/`inhibit` pulse, `kps doctor`, and AppImage autostart.
 
@@ -27,11 +27,15 @@ Profiles (`work`, `night`, …) live in `config.toml` under `[profiles.name]` wi
 
 Tray tooltip: **active** / **away** / **paused**. Commands: `kps doctor`, `kps autostart enable|disable|status`.
 
+UI language: Spanish and English. Default is `auto` (system locale). Override with `--lang auto|es|en`, `lang` in `config.toml`, or `KPS_LANG` / `UI_LANG`.
+
 ## Latest changes
 
-**Working version v2.2.1** — packaging and apt-install paths. The published PPA package is still **`kps-idle` 2.2.0-2**.
+**Working version v2.3.5** — UI ES/EN, no sudo on first run, PPA `stonking`, CI permissions. The published PPA package is still **`kps-idle` 2.2.0-2**.
 
 **PPA `kps-idle`** — published on [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.2.0-2`, jammy / noble / resolute). Install with `sudo apt install kps-idle`.
+
+Release **v2.3.5** — UI language `auto|es|en`; first run asks you to install deps by hand; uninstall keeps `libx11-6` / `libxss1`; PPA series include `stonking`; CI permissions and pylint stay at 10.00.
 
 Release **v2.2.1** — after `apt install`, autostart prefers `/usr/bin/kps` and the tray icon is read from `/usr/share/kps-idle/icons`. Docs cover PPA install and the `uinput` group.
 
@@ -177,7 +181,7 @@ kps doctor
 
 Tray (`--tray`): on Ubuntu 24.04+ `python3-pystray` is pulled in via Recommends. On 22.04 it may be missing; the rest of the app still works.
 
-PPA series: jammy (22.04), noble (24.04), resolute (26.x).
+PPA series: jammy (22.04), noble (24.04), resolute (26.04), stonking (26.10).
 
 ### Linux — development / without PPA
 
@@ -292,7 +296,7 @@ PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/
 sudo apt install devscripts dput dh-python python3-all
 export SHARED_KEYS=/path/to/_shared-keys   # optional (ubuntu-tools.env)
 
-make ppa-series            # jammy noble resolute: source + sign
+make ppa-series            # jammy noble resolute stonking: source + sign
 make ppa-series-upload     # sign and dput
 # or single series from changelog: make deb-src && make sign && make upload
 ```
@@ -356,7 +360,7 @@ With the PPA, `apt install kps-idle` installs the udev rule and creates the grou
 
 From source:
 
-1. Run `./scripts/install.sh` (or `./run`). The script:
+1. Run `./scripts/install.sh`. `./run` does not auto-install or ask for sudo. The script:
    - loads the `uinput` kernel module
    - installs the udev rule in `/etc/udev/rules.d/40-uinput.rules`
    - adds your user to the `uinput` group
@@ -427,7 +431,7 @@ kps/
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
+**v2.3.5** — i18n, first-run without sudo, stonking, CI. **v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
 
 ## Open tasks
 

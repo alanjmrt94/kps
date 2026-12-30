@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kps-idle"
-version = "2.2.1"
+version = "2.3.5"
 description = "Keep the session alive when you are away: mouse, keyboard, or OS sleep inhibit"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -87,4 +87,4 @@ rcfile = ".pylintrc"
 python_version = "3.10"
 warn_return_any = true
 ignore_missing_imports = true
-files = ["kps.py", "utils/autostart.py", "utils/cli.py", "utils/config_file.py", "utils/const.py", "utils/doctor.py", "utils/hotkey.py", "utils/inhibit.py", "utils/keyboard_pulse.py", "utils/schedule.py", "utils/status.py", "utils/tray.py"]
+files = ["kps.py", "utils/autostart.py", "utils/cli.py", "utils/config_file.py", "utils/const.py", "utils/doctor.py", "utils/hotkey.py", "utils/i18n.py", "utils/inhibit.py", "utils/keyboard_pulse.py", "utils/schedule.py", "utils/status.py", "utils/tray.py"]

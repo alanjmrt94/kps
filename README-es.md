@@ -14,6 +14,8 @@ Mantiene el cursor en movimiento si estás ausente para evitar inactividad.
 
 El programa corre en segundo plano. Tras inactividad puede mover el ratón, pulsar una tecla, hacer ambas cosas, o solo inhibir el sleep del SO.
 
+Idioma de la UI: español e inglés. Por defecto `auto` (locale del sistema). Forzar con `--lang auto|es|en`, `lang` en `config.toml`, o `KPS_LANG` / `UI_LANG`.
+
 ## Modos de pulso
 
 | Modo | CLI | Efecto |
@@ -29,9 +31,11 @@ Bandeja: **activo** / **ausente** / **pausado**. Comandos: `kps doctor`, `kps au
 
 ## Últimos cambios
 
-**Versión de trabajo v2.2.1** — empaquetado y rutas tras `apt install`. El PPA publicado sigue en **`kps-idle` 2.2.0-2**.
+**Versión de trabajo v2.3.5** — UI ES/EN, sin sudo en el primer arranque, PPA `stonking`, permisos de CI. El PPA publicado sigue en **`kps-idle` 2.2.0-2**.
 
 **PPA `kps-idle`** — publicado en [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.2.0-2`, jammy / noble / resolute). Instalación: `sudo apt install kps-idle`.
+
+Release **v2.3.5** — idioma de UI `auto|es|en`; el primer arranque pide instalar deps a mano; el uninstall deja `libx11-6` / `libxss1`; series PPA con `stonking`; CI con permisos mínimos y pylint en 10.00.
 
 Release **v2.2.1** — tras `apt install`, el autostart prioriza `/usr/bin/kps` y el icono de bandeja sale de `/usr/share/kps-idle/icons`. Docs de instalación PPA y grupo `uinput`.
 
@@ -177,7 +181,7 @@ kps doctor
 
 Bandeja (`--tray`): en Ubuntu 24.04+ viene con `python3-pystray` (Recommends). En 22.04 puede faltar; el resto del programa funciona igual.
 
-Series del PPA: jammy (22.04), noble (24.04), resolute (26.x).
+Series del PPA: jammy (22.04), noble (24.04), resolute (26.04), stonking (26.10).
 
 ### Linux — desarrollo / sin PPA
 
@@ -292,7 +296,7 @@ PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/
 sudo apt install devscripts dput dh-python python3-all
 export SHARED_KEYS=/ruta/a/_shared-keys   # opcional (ubuntu-tools.env)
 
-make ppa-series            # jammy noble resolute: fuente + firma
+make ppa-series            # jammy noble resolute stonking: fuente + firma
 make ppa-series-upload     # firma y dput
 # o una sola serie del changelog: make deb-src && make sign && make upload
 ```
@@ -356,7 +360,7 @@ Con el PPA, `apt install kps-idle` instala la regla udev y crea el grupo; falta 
 
 Desde fuentes:
 
-1. Ejecutá `./scripts/install.sh` (o `./run`). El script:
+1. Ejecutá `./scripts/install.sh`. `./run` no instala solo ni pide sudo. El script:
    - carga el módulo `uinput` del kernel
    - instala la regla udev en `/etc/udev/rules.d/40-uinput.rules`
    - añade tu usuario al grupo `uinput`
@@ -427,7 +431,7 @@ kps/
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.2.1** — rutas de install apt. **v2.2.0** — `--inhibit-only`. **v2.1.0** — perfiles, bandeja, doctor, autostart, docs bilingües.
+**v2.3.5** — i18n, primer arranque sin sudo, stonking, CI. **v2.2.1** — rutas de install apt. **v2.2.0** — `--inhibit-only`. **v2.1.0** — perfiles, bandeja, doctor, autostart, docs bilingües.
 
 ## Tareas pendientes
 

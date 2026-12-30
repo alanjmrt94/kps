@@ -1,5 +1,36 @@
 # Release notes
 
+## 2.3.5
+
+**Patch de CI.** Sin publicar.
+
+* `permissions: contents: read`, checkout sin credenciales persistidas, smoke `--lang` ES/EN
+* `APPDATA` se lee como `str` (pylint W1508)
+* mypy incluye `utils/i18n.py`
+
+## 2.3.4
+
+* Series de upload PPA: se suma `stonking`
+
+## 2.3.3
+
+* Docs: `./run` no instala solo ni pide sudo
+
+## 2.3.2
+
+* `scripts/install.sh` ya no desinstala `libx11-6` ni `libxss1`
+
+## 2.3.1
+
+* El primer arranque no lanza sudo ni `install.sh`; pide instalar a mano
+
+## 2.3.0
+
+**Minor: UI bilingüe.**
+
+* Idioma `auto|es|en` (`--lang`, `config.toml`, `KPS_LANG` / `UI_LANG`)
+* Tests y catálogos ES/EN
+
 ## 2.2.1
 
 **Patch de empaquetado PPA y uso tras `apt install`.** Sin publicar. El PPA sigue en `kps-idle` **2.2.0-2**.

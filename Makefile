@@ -1,7 +1,7 @@
 # Makefile para empaquetado Debian / PPA de kps-idle
 
 PACKAGE_NAME = kps-idle
-VERSION = 2.2.1
+VERSION = 2.3.5
 DEB_VERSION = 1
 FULL_VERSION = $(VERSION)-$(DEB_VERSION)
 
@@ -14,7 +14,7 @@ DIST_DIR = dist
 PARENT_DIR = ..
 
 # Series publicables en Launchpad (sin focal: requiere Python >= 3.10).
-PPA_SERIES ?= jammy noble resolute
+PPA_SERIES ?= jammy noble resolute stonking
 
 .PHONY: all clean clean-build gather-dist load-ppa-env \
 	deb deb-src sign upload ppa-release ppa-series ppa-series-upload

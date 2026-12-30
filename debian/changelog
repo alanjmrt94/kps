@@ -1,3 +1,39 @@
+kps-idle (2.3.5-1) resolute; urgency=medium
+
+  * CI con permisos mínimos, smoke i18n y APPDATA como str.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+kps-idle (2.3.4-1) resolute; urgency=medium
+
+  * Sumar stonking a las series de upload PPA.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+kps-idle (2.3.3-1) resolute; urgency=medium
+
+  * Documentar que ./run no instala solo ni pide sudo.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+kps-idle (2.3.2-1) resolute; urgency=medium
+
+  * El uninstall no saca libx11-6 ni libxss1.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+kps-idle (2.3.1-1) resolute; urgency=medium
+
+  * El primer arranque no lanza sudo; pide instalar dependencias a mano.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+kps-idle (2.3.0-1) resolute; urgency=medium
+
+  * UI en español e inglés, default auto según el locale.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
 kps-idle (2.2.1-1) resolute; urgency=medium
 
   * Prefer /usr/bin/kps and packaged tray icons after apt install.
