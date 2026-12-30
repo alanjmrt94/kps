@@ -23,6 +23,7 @@ def test_trusted_appimage_requires_bundle(tmp_path: Path, monkeypatch) -> None:
         assert trusted_appimage_path() is None
 
 
+@pytest.mark.skipif(os.name == "nt", reason="AppImage y bits POSIX no aplican en Windows")
 def test_trusted_appimage_ok(tmp_path: Path, monkeypatch) -> None:
     """AppImage absoluto, ejecutable y empaquetado es de confianza."""
     appimage = tmp_path / "kps.AppImage"
@@ -47,6 +48,7 @@ def test_trusted_appimage_missing_file(tmp_path: Path, monkeypatch) -> None:
         assert trusted_appimage_path() is None
 
 
+@pytest.mark.skipif(os.name == "nt", reason="chmod 644 no quita ejecución en Windows")
 def test_trusted_appimage_not_executable(tmp_path: Path, monkeypatch) -> None:
     """Un archivo sin bit de ejecución no se acepta."""
     appimage = tmp_path / "kps.AppImage"
@@ -55,6 +57,21 @@ def test_trusted_appimage_not_executable(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("APPIMAGE", str(appimage))
     with patch("utils.appimage.is_bundled", return_value=True):
         assert trusted_appimage_path() is None
+
+
+def test_trusted_appimage_without_getuid(tmp_path: Path, monkeypatch) -> None:
+    """Sin os.getuid (Windows) se omite el chequeo de dueño."""
+    appimage = tmp_path / "kps.AppImage"
+    appimage.write_text("x", encoding="utf-8")
+    appimage.chmod(0o755)
+    monkeypatch.setenv("APPIMAGE", str(appimage))
+    monkeypatch.delattr(os, "getuid", raising=False)
+    with patch("utils.appimage.is_bundled", return_value=True):
+        trusted = trusted_appimage_path()
+    if os.name == "nt":
+        assert trusted is None or trusted == appimage.resolve()
+    else:
+        assert trusted == appimage.resolve()
 
 
 def test_trusted_appimage_empty(monkeypatch) -> None:
@@ -81,10 +98,12 @@ def test_trusted_appimage_wrong_owner(tmp_path: Path, monkeypatch) -> None:
     appimage.chmod(0o755)
     monkeypatch.setenv("APPIMAGE", str(appimage))
     real_stat = Path.stat
+    target = os.path.abspath(os.fspath(appimage))
 
     def fake_stat(self, *args, **kwargs):
         result = real_stat(self, *args, **kwargs)
-        if Path(self).resolve() == appimage.resolve():
+        # No usar Path.resolve(): en 3.10–3.12 vuelve a llamar a stat y recursa.
+        if os.path.abspath(os.fspath(self)) == target:
             return type("Stat", (), {"st_uid": os_uid_other(), "st_mode": result.st_mode})()
         return result
 

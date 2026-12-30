@@ -24,9 +24,8 @@ def trusted_appimage_path() -> Path | None:
         owner = resolved.stat().st_uid
     except OSError:
         return None
-    trusted = (
-        resolved.is_file()
-        and os.access(resolved, os.X_OK)
-        and owner in (0, os.getuid())
-    )
+    getuid = getattr(os, "getuid", None)
+    current_uid = getuid() if callable(getuid) else None
+    owner_ok = current_uid is None or owner in (0, current_uid)
+    trusted = resolved.is_file() and os.access(resolved, os.X_OK) and owner_ok
     return resolved if trusted else None

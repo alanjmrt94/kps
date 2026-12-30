@@ -8,6 +8,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 import sys
 
+import pytest
+
 from utils.autostart import (
     desktop_entry,
     disable_linux,
@@ -56,6 +58,7 @@ def test_desktop_and_unit_contain_exec() -> None:
     assert "graphical-session.target" in unit
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="AppImage solo aplica en Linux")
 def test_launch_command_prefers_appimage(tmp_path: Path, monkeypatch) -> None:
     """Comprueba launch command prefers appimage."""
     appimage = tmp_path / "kps-x86_64.AppImage"
@@ -271,6 +274,8 @@ def test_system_kps_binary_branches(tmp_path: Path) -> None:
 
     with patch("utils.autostart.sys.platform", "win32"):
         assert system_kps_binary() is None
+    if sys.platform != "linux":
+        return
     fake_sys = tmp_path / "usr-kps"
     fake_sys.write_text("#!/bin/sh\n", encoding="utf-8")
     fake_sys.chmod(0o755)
