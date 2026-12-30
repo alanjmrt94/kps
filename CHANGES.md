@@ -1,5 +1,13 @@
 # Release notes
 
+## 2.3.7
+
+**Patch de higiene.**
+
+* La config de usuario se lee sin seguir un symlink en el archivo
+* CI: `setup-python` y `upload-artifact` pineados a SHA
+* GitHub Release **v2.3.7**; PPA `kps-idle` **2.3.7-1** en jammy, noble, resolute y stonking. PyPI sigue en **2.3.6**
+
 ## 2.3.6
 
 **Patch de higiene P2.**

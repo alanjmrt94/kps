@@ -20,6 +20,7 @@ from utils.const import (
 )
 
 from utils.i18n import t
+from utils.safe_io import read_text_nofollow
 
 log = logging.getLogger("kps.config")
 
@@ -169,7 +170,7 @@ def load_config_document(path: Path | None = None) -> dict[str, Any]:
         return {"kps": {}, "profiles": {}}
 
     try:
-        text = cfg_path.read_text(encoding="utf-8")
+        text = read_text_nofollow(cfg_path)
         data = _parse_toml(text)
     except (OSError, ValueError) as error:
         log.warning(t("cfg.read_fail", path=cfg_path, error=error))

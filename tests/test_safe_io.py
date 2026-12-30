@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from utils.safe_io import open_append_nofollow, write_text_nofollow
+from utils.safe_io import open_append_nofollow, read_text_nofollow, write_text_nofollow
 
 
 def test_write_text_nofollow_roundtrip(tmp_path: Path) -> None:
@@ -17,6 +17,18 @@ def test_write_text_nofollow_roundtrip(tmp_path: Path) -> None:
     path = tmp_path / "out.txt"
     write_text_nofollow(path, "hola\n")
     assert path.read_text(encoding="utf-8") == "hola\n"
+    assert read_text_nofollow(path) == "hola\n"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="O_NOFOLLOW no aplica en Windows")
+def test_read_text_nofollow_rejects_symlink(tmp_path: Path) -> None:
+    """Un symlink no redirige la lectura."""
+    target = tmp_path / "secret.txt"
+    target.write_text("keep", encoding="utf-8")
+    link = tmp_path / "link.txt"
+    link.symlink_to(target)
+    with pytest.raises(OSError):
+        read_text_nofollow(link)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="O_NOFOLLOW no aplica en Windows")

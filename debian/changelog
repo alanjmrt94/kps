@@ -1,3 +1,10 @@
+kps-idle (2.3.7-1) resolute; urgency=medium
+
+  * Read the user config without following symlinks.
+  * Pin setup-python and upload-artifact to commit SHAs.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:00:00 -0300
+
 kps-idle (2.3.6-1) resolute; urgency=medium
 
   * Higiene P2: PID/log sin symlinks, udev 99-kps, AppImage SHA256,

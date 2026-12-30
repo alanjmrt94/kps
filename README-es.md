@@ -31,13 +31,15 @@ Bandeja: **activo** / **ausente** / **pausado**. Comandos: `kps doctor`, `kps au
 
 ## Últimos cambios
 
-**v2.3.6** — higiene P2 (PID/log seguros, udev, hashes AppImage, quoting de autostart). Publicado en [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.6), [PyPI `kps-idle`](https://pypi.org/project/kps-idle/2.3.6/) y PPA **`kps-idle` 2.3.6-1** (jammy / noble / resolute / stonking).
+**v2.3.7** — lectura de config sin seguir symlinks; acciones de CI pineadas. Publicado en [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.7) y PPA **`kps-idle` 2.3.7-1** (jammy / noble / resolute / stonking). PyPI sigue en **2.3.6**.
 
-**PPA `kps-idle`** — publicado en [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.6-1`, jammy / noble / resolute / stonking). Instalación: `sudo apt install kps-idle`.
+**PPA `kps-idle`** — publicado en [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.7-1`, jammy / noble / resolute / stonking). Instalación: `sudo apt install kps-idle`.
 
 **PyPI** — `pip install kps-idle==2.3.6` (comando CLI: `kps`).
 
-Release **v2.3.6** — higiene P2: PID/log sin seguir symlinks; regla udev `99-kps-uinput.rules`; SHA256 pineado de tools AppImage; quoting de autostart; idle por defecto **30 s**. Los artefactos AppImage de CI van **sin firma**. El AppImage firmado está en el GitHub Release.
+Release **v2.3.7** — lectura de config sin seguir un symlink; `setup-python` y `upload-artifact` pineados a SHA. Los artefactos AppImage de CI van **sin firma**. El AppImage firmado está en el GitHub Release.
+
+Release **v2.3.6** — higiene P2: PID/log sin seguir symlinks; regla udev `99-kps-uinput.rules`; SHA256 pineado de tools AppImage; quoting de autostart; idle por defecto **30 s**.
 
 Release **v2.3.5** — idioma de UI `auto|es|en`; el primer arranque pide instalar deps a mano; el uninstall deja `libx11-6` / `libxss1`; series PPA con `stonking`; CI con permisos mínimos y pylint en 10.00.
 
@@ -166,7 +168,7 @@ Requisito: `python3`; permisos de **Accesibilidad** pueden ser necesarios para p
 
 ### Linux (Debian/Ubuntu) — PPA (recomendado)
 
-PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.3.6-1**.
+PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.3.7-1**.
 
 ```bash
 sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
@@ -291,7 +293,7 @@ Además configura `/dev/uinput` vía udev (`scripts/udev-rules/99-kps-uinput.rul
 
 ### PPA: Ubuntu Tools (maintainers)
 
-PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.3.6-1** (2026-12-30). kps es multi-OS y vive fuera del paraguas ubuntu-tools; el `.deb` de Ubuntu usa el mismo PPA.
+PPA: **[ppa:alanjmrt94/ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)** — paquete `kps-idle` **2.3.7-1** (2026-12-30). kps es multi-OS y vive fuera del paraguas ubuntu-tools; el `.deb` de Ubuntu usa el mismo PPA.
 
 `setup.py` declara metadatos explícitos para setuptools de Ubuntu 22.04.
 `make ppa-series` usa el helper del mantenedor `scripts/ppa-release-series.sh` (local, no va al árbol público).
@@ -435,11 +437,11 @@ kps/
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.3.6** — higiene P2. **v2.3.5** — i18n, primer arranque sin sudo, stonking, CI. **v2.2.1** — rutas de install apt. **v2.2.0** — `--inhibit-only`. **v2.1.0** — perfiles, bandeja, doctor, autostart, docs bilingües.
+**v2.3.7** — lectura de config sin symlink. **v2.3.6** — higiene P2. **v2.3.5** — i18n, primer arranque sin sudo, stonking, CI. **v2.2.1** — rutas de install apt. **v2.2.0** — `--inhibit-only`. **v2.1.0** — perfiles, bandeja, doctor, autostart, docs bilingües.
 
 ## Tareas pendientes
 
-El proyecto está **completo en funcionalidad** en v2.3.6. Quedan estos dos ítems, **no viables por ahora** (sin Mac a mano / sin programa de desarrollador Apple):
+El proyecto está **completo en funcionalidad** en v2.3.7. Quedan estos dos ítems, **no viables por ahora** (sin Mac a mano / sin programa de desarrollador Apple):
 
 * **Validación en macOS 12+** — ejecutar `dist/kps.app` (o `./run-macos`): idle Quartz, pyautogui y permiso de **Accesibilidad** (Ajustes → Privacidad).
 * **Notarización Apple** del `.app` (`codesign` / `notarytool`; cuenta de desarrollador). El AppImage de Linux ya se firma con GPG en el build.

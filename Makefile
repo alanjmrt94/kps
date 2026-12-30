@@ -1,7 +1,7 @@
 # Makefile para empaquetado Debian / PPA de kps-idle
 
 PACKAGE_NAME = kps-idle
-VERSION = 2.3.6
+VERSION = 2.3.7
 DEB_VERSION = 1
 FULL_VERSION = $(VERSION)-$(DEB_VERSION)
 

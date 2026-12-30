@@ -6,6 +6,22 @@ import os
 from pathlib import Path
 
 
+def read_text_nofollow(path: Path) -> str:
+    """Lee texto sin seguir un symlink en ``path`` (O_NOFOLLOW si existe)."""
+    flags = os.O_RDONLY
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if nofollow:
+        flags |= nofollow
+    fd = os.open(path, flags)
+    try:
+        with os.fdopen(fd, "r", encoding="utf-8") as handle:
+            fd = -1
+            return handle.read()
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
 def write_text_nofollow(path: Path, text: str, *, mode: int = 0o600) -> None:
     """Escribe texto sin seguir un symlink en ``path`` (O_NOFOLLOW si existe)."""
     path.parent.mkdir(parents=True, exist_ok=True)
