@@ -5,7 +5,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REQUIREMENTS="${SCRIPT_DIR}/requirements.txt"
-UDEV_RULES="${SCRIPT_DIR}/udev-rules/40-uinput.rules"
+UDEV_RULES="${SCRIPT_DIR}/udev-rules/99-kps-uinput.rules"
+LEGACY_UDEV_RULES="/etc/udev/rules.d/40-uinput.rules"
 VENV_DIR="${PROJECT_ROOT}/.venv"
 
 # Runtime mínimo: Python, cliente D-Bus y libs X11 (solo si se usa XScreenSaver).
@@ -106,13 +107,27 @@ load_uinput_module() {
     fi
 }
 
+user_in_group() {
+    local user=$1
+    local group=$2
+    local groups
+    groups=" $(id -nG "${user}") "
+    [[ "${groups}" == *" ${group} "* ]]
+}
+
 setup_uinput_permissions() {
     if [[ ! -f "${UDEV_RULES}" ]]; then
         log "Regla udev no encontrada en ${UDEV_RULES}; se omite configuración de permisos."
         return
     fi
 
-    local udev_dest="/etc/udev/rules.d/40-uinput.rules"
+    local udev_dest="/etc/udev/rules.d/99-kps-uinput.rules"
+    if [[ -f "${LEGACY_UDEV_RULES}" ]] && cmp -s "${UDEV_RULES}" "${LEGACY_UDEV_RULES}"; then
+        log "Quitando regla udev antigua ${LEGACY_UDEV_RULES} (mismo contenido que kps)..."
+        run_as_root rm -f "${LEGACY_UDEV_RULES}"
+    elif [[ -f "${LEGACY_UDEV_RULES}" ]]; then
+        log "Se deja ${LEGACY_UDEV_RULES}: no coincide con la regla de kps."
+    fi
     if [[ ! -f "${udev_dest}" ]] || ! cmp -s "${UDEV_RULES}" "${udev_dest}"; then
         log "Instalando regla udev para /dev/uinput..."
         run_as_root cp "${UDEV_RULES}" "${udev_dest}"
@@ -126,7 +141,7 @@ setup_uinput_permissions() {
     fi
 
     local target_user="${SUDO_USER:-${USER}}"
-    if [[ -n "${target_user}" ]] && id -nG "${target_user}" | grep -qw uinput; then
+    if [[ -n "${target_user}" ]] && user_in_group "${target_user}" uinput; then
         log "El usuario ${target_user} ya pertenece al grupo uinput."
     elif [[ -n "${target_user}" ]]; then
         log "Agregando ${target_user} al grupo uinput (requiere cerrar sesión para aplicar)..."

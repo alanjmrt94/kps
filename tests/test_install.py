@@ -83,7 +83,10 @@ def test_run_platform_install_windows() -> None:
         patch.object(install, "_run") as mock_run,
     ):
         install.run_platform_install()
-        mock_run.assert_called_with([str(install.platform_install_script())], shell=True)
+        comspec = install.os.environ.get("COMSPEC") or "cmd.exe"
+        mock_run.assert_called_with(
+            [comspec, "/c", str(install.platform_install_script())]
+        )
 
 
 def test_run_platform_install_missing_script(tmp_path: Path) -> None:

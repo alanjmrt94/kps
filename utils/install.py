@@ -109,9 +109,9 @@ def platform_install_script() -> Path:
     return scripts_dir() / name
 
 
-def _run(cmd: list[str], *, cwd: Path | None = None, shell: bool = False) -> None:
+def _run(cmd: list[str], *, cwd: Path | None = None) -> None:
     """Ejecuta un subprocess y propaga errores."""
-    subprocess.run(cmd, cwd=cwd or project_root(), check=True, shell=shell)
+    subprocess.run(cmd, cwd=cwd or project_root(), check=True)
 
 
 def run_platform_install() -> None:
@@ -122,7 +122,8 @@ def run_platform_install() -> None:
 
     print(t("install.run", name=script.name))
     if detect_os() == "windows":
-        _run([str(script)], shell=True)
+        comspec = os.environ.get("COMSPEC") or "cmd.exe"
+        _run([comspec, "/c", str(script)])
     else:
         _run(["bash", str(script)])
 
