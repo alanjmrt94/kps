@@ -395,7 +395,7 @@ Tests y lint:
     pytest          # cobertura ≥ 95% en CI Linux (~296 tests)
     pylint kps.py utils/*.py tests/*.py
 
-CI en GitHub corre los mismos checks en cada push/PR a `main`/`master`: `lint`, `mypy`, `test-linux` (3.10–3.12), `test-windows` y **`build-appimage`** (artefacto descargable **sin firma**).
+CI en GitHub corre los mismos checks en cada push/PR a `main`: `lint`, `mypy`, `test-linux` (3.10–3.12), `test-windows` y **`build-appimage`** (artefacto descargable **sin firma**).
 
 Instalar como comando global (tras `pip install .`):
 
