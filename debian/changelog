@@ -1,3 +1,10 @@
+kps-idle (2.3.8-1) resolute; urgency=medium
+
+  * Catalog descriptions default to English, with Spanish as a complement.
+  * Ship English CHANGES.md and Spanish CHANGES-es.md.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Thu, 31 Dec 2026 15:45:00 -0300
+
 kps-idle (2.3.7-1) resolute; urgency=medium
 
   * Read the user config without following symlinks.

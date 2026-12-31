@@ -43,8 +43,8 @@ collect_files() {
       ! -path './debian/*/usr/*' \
       ! -path './debian/*/DEBIAN/*' \
       ! -name '*.pyc' \
-      ! -name 'TEMPLATE.md' \
-      | sed 's|^\./||'
+      ! -name 'TEMPLATE.md' |
+      sed 's|^\./||'
   )
 }
 

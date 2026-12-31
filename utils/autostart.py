@@ -149,7 +149,8 @@ def desktop_entry(cmd: list[str]) -> str:
         "[Desktop Entry]\n"
         "Type=Application\n"
         "Name=kps\n"
-        "Comment=Evita inactividad cuando estás ausente\n"
+        "Comment=Prevent inactivity when you are away\n"
+        "Comment[es]=Evita inactividad cuando estás ausente\n"
         f"Exec={exec_line}\n"
         "Terminal=false\n"
         "Categories=Utility;\n"
@@ -162,7 +163,7 @@ def systemd_unit(cmd: list[str]) -> str:
     exec_line = systemd_exec(cmd)
     return (
         "[Unit]\n"
-        "Description=kps — evita inactividad\n"
+        "Description=kps — prevent inactivity\n"
         "After=graphical-session.target\n"
         "PartOf=graphical-session.target\n"
         "\n"

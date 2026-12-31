@@ -74,7 +74,7 @@ def _parse_kps_section_minimal(text: str) -> dict[str, Any]:
             continue
         if line.startswith("[profiles.") and line.endswith("]"):
             in_kps = False
-            profile_name = line[len("[profiles.") : -1].strip()
+            profile_name = line[len("[profiles."):-1].strip()
             profiles.setdefault(profile_name, {})
             continue
         if line.startswith("[") and line.endswith("]"):

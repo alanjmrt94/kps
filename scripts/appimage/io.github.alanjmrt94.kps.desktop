@@ -2,7 +2,9 @@
 Type=Application
 Name=kps
 GenericName=Keep pointer active
-Comment=Evita inactividad: cursor, teclado o solo inhibir sleep del SO
+GenericName[es]=Mantener el puntero activo
+Comment=Prevent inactivity: cursor, keyboard, or OS sleep inhibit only
+Comment[es]=Evita inactividad: cursor, teclado o solo inhibir sleep del SO
 Exec=kps --tray %F
 Icon=kps
 Categories=Utility;

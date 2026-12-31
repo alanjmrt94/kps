@@ -2,14 +2,21 @@
 <component type="desktop-application">
   <id>io.github.alanjmrt94.kps</id>
   <name>kps</name>
-  <summary>Evita inactividad moviendo el cursor cuando estás ausente</summary>
+  <summary>Prevent inactivity by moving the cursor when you are away</summary>
+  <summary xml:lang="es">Evita inactividad moviendo el cursor cuando estás ausente</summary>
   <description>
     <p>
+      kps detects inactivity and can move the cursor, pulse a key,
+      do both, or only inhibit OS idle/sleep
+      (without faking input).
+    </p>
+    <p>Works with Linux X11 and Wayland sessions.</p>
+    <p xml:lang="es">
       kps detecta inactividad y puede mover el cursor, pulsar una tecla,
       hacer ambas cosas, o solo inhibir el idle/sleep del sistema
       (sin fingir entrada).
     </p>
-    <p>Compatible con sesiones Linux X11 y Wayland.</p>
+    <p xml:lang="es">Compatible con sesiones Linux X11 y Wayland.</p>
   </description>
   <launchable type="desktop-id">io.github.alanjmrt94.kps.desktop</launchable>
   <url type="homepage">https://github.com/alanjmrt94/kps</url>
@@ -22,62 +29,62 @@
   <releases>
     <release version="2.3.6" date="2026-12-30">
       <description>
-        <p>Higiene: PID/log sin symlinks, udev propio, SHA256 de tools AppImage e idle por defecto de 30 s.</p>
+        <p>Hygiene: PID/log without following symlinks, own udev rule, AppImage tool SHA256 pins, default idle 30 s.</p>
       </description>
     </release>
     <release version="2.3.5" date="2026-12-28">
       <description>
-        <p>UI en español e inglés, primer arranque sin sudo, serie PPA stonking y CI con permisos mínimos.</p>
+        <p>Spanish and English UI, first start without sudo, PPA series stonking, and CI with least privilege.</p>
       </description>
     </release>
     <release version="2.2.1" date="2026-12-28">
       <description>
-        <p>Tras apt install, autostart usa /usr/bin/kps y el icono de bandeja sale del paquete.</p>
+        <p>After apt install, autostart uses /usr/bin/kps and the tray icon comes from the package.</p>
       </description>
     </release>
     <release version="2.2.0" date="2026-10-03">
       <description>
-        <p>Modo --inhibit-only: inhibe idle/sleep del SO sin mover el cursor ni pulsar teclas.</p>
+        <p>--inhibit-only mode: inhibit OS idle/sleep without moving the cursor or pulsing keys.</p>
       </description>
     </release>
     <release version="2.1.0" date="2026-10-03">
       <description>
-        <p>Perfiles work/night, bandeja con estado, pulso teclado/ambos, kps doctor y autostart.</p>
+        <p>work/night profiles, tray with status, keyboard/both pulse, kps doctor and autostart.</p>
       </description>
     </release>
     <release version="2.0.7" date="2026-10-02">
       <description>
-        <p>AppImage: Ubuntu 18.04–26.04, runtime sin libfuse2, bandeja por defecto y AppImageUpdate.</p>
+        <p>AppImage: Ubuntu 18.04–26.04, runtime without libfuse2, tray by default, and AppImageUpdate.</p>
       </description>
     </release>
     <release version="2.0.6" date="2026-09-28">
       <description>
-        <p>AppImage: un solo icono 128×128 para el catálogo AppImageHub.</p>
+        <p>AppImage: a single 128×128 icon for the AppImageHub catalog.</p>
       </description>
     </release>
     <release version="2.0.5" date="2026-07-05">
       <description>
-        <p>PyPI: paquete kps-idle (pip install kps-idle; comando kps). release.sh con globs dinámicos.</p>
+        <p>PyPI: kps-idle package (pip install kps-idle; command kps). release.sh with dynamic globs.</p>
       </description>
     </release>
     <release version="2.0.4" date="2026-07-05">
       <description>
-        <p>CI Windows estable, publicación PyPI y validación manual en Windows 10/11.</p>
+        <p>Stable Windows CI, PyPI publish, and manual validation on Windows 10/11.</p>
       </description>
     </release>
     <release version="2.0.2" date="2026-07-05">
       <description>
-        <p>Docstrings, lint.sh estable con autopep8 y tests uinput compatibles con CI Windows.</p>
+        <p>Docstrings, stable lint.sh with autopep8, and uinput tests compatible with Windows CI.</p>
       </description>
     </release>
     <release version="2.0.1" date="2026-07-05">
       <description>
-        <p>AppImage: AppStream, libfuse2, verify bundled in-process, CI build-appimage.</p>
+        <p>AppImage: AppStream, libfuse2, in-process bundled verify, CI build-appimage.</p>
       </description>
     </release>
     <release version="2.0.0" date="2026-07-04">
       <description>
-        <p>Dependencias mínimas en Linux, empaquetado AppImage e iconos.</p>
+        <p>Minimal Linux dependencies, AppImage packaging and icons.</p>
       </description>
     </release>
   </releases>

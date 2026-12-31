@@ -14,8 +14,10 @@ from utils.status import PresenceStatus
 
 def test_run_with_tray_missing_deps() -> None:
     """Comprueba run with tray missing deps."""
-    with pytest.raises(RuntimeError, match="python3-pystray|kps-idle\\[gui\\]"):
-        run_with_tray("kps", lambda: None, lambda: None)
+    # Si pystray está instalado en el host, icon.run() bloquea el test.
+    with patch.dict("sys.modules", {"pystray": None}):
+        with pytest.raises(RuntimeError, match="python3-pystray|kps-idle\\[gui\\]"):
+            run_with_tray("kps", lambda: None, lambda: None)
 
 
 def test_run_with_tray_success() -> None:

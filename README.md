@@ -31,11 +31,13 @@ UI language: Spanish and English. Default is `auto` (system locale). Override wi
 
 ## Latest changes
 
-**v2.3.7** — config read without following symlinks; CI actions pinned. Published on [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.7) and PPA **`kps-idle` 2.3.7-1** (jammy / noble / resolute / stonking). PyPI remains **2.3.6**.
+**v2.3.8** — English catalog descriptions with Spanish complements; bilingual release notes. Not published yet. Latest published: **v2.3.7** on [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.7) and PPA **`kps-idle` 2.3.7-1**. PyPI remains **2.3.6**.
 
 **PPA `kps-idle`** — published on [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.7-1`, jammy / noble / resolute / stonking). Install with `sudo apt install kps-idle`.
 
 **PyPI** — `pip install kps-idle==2.3.6` (CLI command: `kps`).
+
+Release **v2.3.8** — English catalog text with Spanish complements; `CHANGES.md` in English and `CHANGES-es.md` in Spanish. Not published yet.
 
 Release **v2.3.7** — config read without following a symlink; CI `setup-python` and `upload-artifact` pinned to SHAs. CI AppImage artifacts are **unsigned**. The signed AppImage is on the GitHub Release.
 
@@ -100,7 +102,7 @@ Release **v1.7.2** — CI and mypy patch; Wayland + GNOME verified (Ubuntu 26.04
 
 Release **v1.7.0** — tray, systemd, optional keyboard, Unix hotkey, Windows PyInstaller.
 
-See [CHANGES.md](CHANGES.md) for full release notes (Spanish).
+See [CHANGES.md](CHANGES.md) for full release notes. Spanish notes: [CHANGES-es.md](CHANGES-es.md).
 
 ## Compatibility
 
@@ -407,7 +409,8 @@ Install as a global command (after `pip install .`):
 kps/
 ├── README.md              # English docs
 ├── README-es.md           # Spanish docs
-├── CHANGES.md             # Release notes (Spanish)
+├── CHANGES.md             # Release notes (English)
+├── CHANGES-es.md          # Release notes (Spanish)
 ├── config.example.toml    # Sample profiles (work / night)
 ├── run                    # Linux: install + run
 ├── run-appimage           # Linux: run AppImage in dist/
@@ -437,11 +440,11 @@ kps/
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.3.7** — symlink-safe config read. **v2.3.6** — P2 hygiene. **v2.3.5** — i18n, first-run without sudo, stonking, CI. **v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
+**v2.3.8** — English catalog and bilingual release notes. **v2.3.7** — symlink-safe config read. **v2.3.6** — P2 hygiene. **v2.3.5** — i18n, first-run without sudo, stonking, CI. **v2.2.1** — apt install paths. **v2.2.0** — `--inhibit-only`. **v2.1.0** — profiles, tray, doctor, autostart, bilingual docs.
 
 ## Open tasks
 
-The project is **feature-complete** as of v2.3.7. These two items remain, but they are **not viable for now** (no Mac at hand / no Apple Developer Program):
+The project is **feature-complete** as of v2.3.8. These two items remain, but they are **not viable for now** (no Mac at hand / no Apple Developer Program):
 
 * **macOS 12+ validation** — run `dist/kps.app` (or `./run-macos`): Quartz idle, pyautogui, and **Accessibility** (Settings → Privacy).
 * **Apple notarization** of the `.app` (`codesign` / `notarytool`; Apple Developer account). The Linux AppImage is already GPG-signed at build time.

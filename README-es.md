@@ -31,11 +31,13 @@ Bandeja: **activo** / **ausente** / **pausado**. Comandos: `kps doctor`, `kps au
 
 ## Últimos cambios
 
-**v2.3.7** — lectura de config sin seguir symlinks; acciones de CI pineadas. Publicado en [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.7) y PPA **`kps-idle` 2.3.7-1** (jammy / noble / resolute / stonking). PyPI sigue en **2.3.6**.
+**v2.3.8** — descripciones de catálogo en inglés con complemento en español; notas de versión bilingües. Todavía no publicado. Última publicada: **v2.3.7** en [GitHub Releases](https://github.com/alanjmrt94/kps/releases/tag/v2.3.7) y PPA **`kps-idle` 2.3.7-1**. PyPI sigue en **2.3.6**.
 
 **PPA `kps-idle`** — publicado en [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) (`2.3.7-1`, jammy / noble / resolute / stonking). Instalación: `sudo apt install kps-idle`.
 
 **PyPI** — `pip install kps-idle==2.3.6` (comando CLI: `kps`).
+
+Release **v2.3.8** — texto de catálogo en inglés con complemento en español; `CHANGES.md` en inglés y `CHANGES-es.md` en español. Todavía no publicado.
 
 Release **v2.3.7** — lectura de config sin seguir un symlink; `setup-python` y `upload-artifact` pineados a SHA. Los artefactos AppImage de CI van **sin firma**. El AppImage firmado está en el GitHub Release.
 
@@ -94,13 +96,13 @@ Release **v2.0.0** — dependencias mínimas, empaquetado e iconos:
 * **Desinstalar:** `./run --uninstall` o `./scripts/install.sh --uninstall`. El uninstall **no** saca al usuario del grupo `uinput` ni borra la regla udev (`uinput` es inyección de teclado/mouse).
 * **Movimiento in-process** — sin subprocess; corrige fallos de import en Linux
 
-**Migración desde v1.7.x (Linux):** `./run --uninstall -y` (opcional) y luego `./run`. Borra un `.venv` antiguo si usaba `--system-site-packages`. Ver [CHANGES.md](CHANGES.md#200).
+**Migración desde v1.7.x (Linux):** `./run --uninstall -y` (opcional) y luego `./run`. Borra un `.venv` antiguo si usaba `--system-site-packages`. Ver [CHANGES-es.md](CHANGES-es.md#200).
 
 Release **v1.7.2** — parche CI y mypy; Wayland + GNOME validado (Ubuntu 26.04).
 
 Release **v1.7.0** — tray, systemd, teclado opcional, hotkey Unix, PyInstaller Windows.
 
-Notas completas (en español): [CHANGES.md](CHANGES.md).
+Notas completas: [CHANGES-es.md](CHANGES-es.md). Inglés: [CHANGES.md](CHANGES.md).
 
 ## Compatibilidad
 
@@ -407,7 +409,8 @@ Instalar como comando global (tras `pip install .`):
 kps/
 ├── README.md              # Documentación en inglés
 ├── README-es.md           # Documentación en español
-├── CHANGES.md             # Notas de versión (español)
+├── CHANGES.md             # Notas de versión (inglés)
+├── CHANGES-es.md          # Notas de versión (español)
 ├── config.example.toml    # Perfiles de ejemplo (work / night)
 ├── run                    # Linux: install + run
 ├── run-appimage           # Linux: ejecutar AppImage en dist/
@@ -437,11 +440,11 @@ kps/
 └── utils/                 # Core (cli, runner, inhibit, doctor, tray, …)
 ```
 
-**v2.3.7** — lectura de config sin symlink. **v2.3.6** — higiene P2. **v2.3.5** — i18n, primer arranque sin sudo, stonking, CI. **v2.2.1** — rutas de install apt. **v2.2.0** — `--inhibit-only`. **v2.1.0** — perfiles, bandeja, doctor, autostart, docs bilingües.
+**v2.3.8** — catálogo en inglés y notas bilingües. **v2.3.7** — lectura de config sin symlink. **v2.3.6** — higiene P2. **v2.3.5** — i18n, primer arranque sin sudo, stonking, CI. **v2.2.1** — rutas de install apt. **v2.2.0** — `--inhibit-only`. **v2.1.0** — perfiles, bandeja, doctor, autostart, docs bilingües.
 
 ## Tareas pendientes
 
-El proyecto está **completo en funcionalidad** en v2.3.7. Quedan estos dos ítems, **no viables por ahora** (sin Mac a mano / sin programa de desarrollador Apple):
+El proyecto está **completo en funcionalidad** en v2.3.8. Quedan estos dos ítems, **no viables por ahora** (sin Mac a mano / sin programa de desarrollador Apple):
 
 * **Validación en macOS 12+** — ejecutar `dist/kps.app` (o `./run-macos`): idle Quartz, pyautogui y permiso de **Accesibilidad** (Ajustes → Privacidad).
 * **Notarización Apple** del `.app` (`codesign` / `notarytool`; cuenta de desarrollador). El AppImage de Linux ya se firma con GPG en el build.
